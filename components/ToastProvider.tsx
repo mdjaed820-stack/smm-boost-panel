@@ -32,7 +32,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       setToasts((prev) => [...prev.slice(-2), { id, type, message }]);
       window.setTimeout(() => {
         dismiss(id);
-      }, 2800);
+      }, 3000);
     },
     [dismiss]
   );
@@ -53,27 +53,27 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className={`pointer-events-auto flex items-center gap-2.5 px-3.5 py-3 rounded-2xl border shadow-lg backdrop-blur-md text-xs font-medium ${
+              className={`pointer-events-auto flex items-center gap-2.5 px-3.5 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl text-xs font-medium ${
                 toast.type === 'success'
-                  ? 'bg-white/95 border-emerald-200/90 text-slate-900 shadow-emerald-950/5'
+                  ? 'bg-[#0f111a]/95 border-emerald-500/30 text-emerald-100 shadow-emerald-950/30'
                   : toast.type === 'error'
-                    ? 'bg-white/95 border-rose-200/90 text-rose-950 shadow-rose-950/5'
-                    : 'bg-white/95 border-indigo-200/90 text-slate-900 shadow-indigo-950/5'
+                    ? 'bg-[#0f111a]/95 border-rose-500/30 text-rose-100 shadow-rose-950/30'
+                    : 'bg-[#0f111a]/95 border-indigo-500/30 text-zinc-100 shadow-indigo-950/30'
               }`}
             >
               {toast.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
               ) : toast.type === 'error' ? (
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" aria-hidden="true" />
+                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" aria-hidden="true" />
               ) : (
-                <Info className="w-4 h-4 text-indigo-600 shrink-0" aria-hidden="true" />
+                <Info className="w-4 h-4 text-indigo-400 shrink-0" aria-hidden="true" />
               )}
               <span className="flex-1 min-w-0 leading-snug">{toast.message}</span>
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Dismiss notification"
-                className="w-6 h-6 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center shrink-0 transition-colors"
+                className="w-6 h-6 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 flex items-center justify-center shrink-0 transition-colors"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>

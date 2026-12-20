@@ -10,6 +10,7 @@ import {
   AnimatedCounter,
   CARD_SURFACE,
   CopyButton,
+  INPUT_DARK,
   LivePulseDot,
   MicroBadge,
   ScrollReveal,
@@ -124,7 +125,6 @@ export function AddFundsView() {
     [refresh, showToast]
   );
 
-  // Automatically check invoice status when redirected back from TakaPulse checkout
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
@@ -221,19 +221,19 @@ export function AddFundsView() {
                 </MicroBadge>
                 <LivePulseDot label="TakaPulse Live" />
               </div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-950 font-[family-name:var(--font-display)]">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                 Add Wallet Funds
               </h1>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-zinc-400">
                 Top up instantly via bKash, Nagad, or Rocket through our protected TakaPulse checkout with automatic wallet crediting.
               </p>
             </div>
-            <div className="sm:text-right shrink-0 p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 min-w-[160px]">
-              <div className="text-xs text-slate-500">Current Balance</div>
-              <div className="text-2xl font-bold text-slate-950 font-[family-name:var(--font-mono)] mt-0.5">
+            <div className="sm:text-right shrink-0 p-4 rounded-2xl bg-[#09090b]/70 border border-white/10 min-w-[170px]">
+              <div className="text-xs text-zinc-400">Current Balance</div>
+              <div className="text-2xl font-bold text-white font-[family-name:var(--font-mono)] mt-0.5">
                 <AnimatedCounter value={balanceUsd} format={(v) => formatUsd(v, 2)} />
               </div>
-              <div className="text-xs text-slate-500 font-[family-name:var(--font-mono)] tabular-nums">
+              <div className="text-xs text-zinc-500 font-[family-name:var(--font-mono)] tabular-nums">
                 {formatBdt(convertUsdToBdt(balanceUsd, exchangeRate))} eq.
               </div>
             </div>
@@ -246,12 +246,10 @@ export function AddFundsView() {
         {/* LEFT (7 cols): TakaPulse Instant Checkout Form */}
         <ScrollReveal className="lg:col-span-7 min-w-0" delayMs={40}>
           <section className={`${CARD_SURFACE} p-5 sm:p-6 space-y-5`}>
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200/80">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
               <div>
-                <h2 className="text-base font-bold text-slate-950 font-[family-name:var(--font-display)]">
-                  TakaPulse Instant Deposit
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <h2 className="text-base font-bold text-white">TakaPulse Instant Deposit</h2>
+                <p className="text-xs text-zinc-400 mt-0.5">
                   Enter your amount in BDT or USD — conversion updates automatically at ৳{exchangeRate} per $1.00.
                 </p>
               </div>
@@ -264,8 +262,8 @@ export function AddFundsView() {
             <form onSubmit={handleCreateCheckout} className="space-y-5">
               {/* Preferred Channel Selector */}
               <div>
-                <span className="block text-xs font-semibold text-slate-700 mb-2">Preferred Payment Channel</span>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-slate-100 rounded-xl">
+                <span className="block text-xs font-semibold text-zinc-300 mb-2">Preferred Payment Channel</span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-white/[0.04] border border-white/10 rounded-xl">
                   {CHANNELS.map((ch) => {
                     const active = preferredChannel === ch.id;
                     return (
@@ -275,8 +273,8 @@ export function AddFundsView() {
                         onClick={() => setPreferredChannel(ch.id)}
                         className={`min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all active:scale-[0.98] whitespace-nowrap ${
                           active
-                            ? 'bg-white text-indigo-700 shadow-xs'
-                            : 'text-slate-600 hover:text-slate-950'
+                            ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
+                            : 'text-zinc-400 hover:text-white'
                         }`}
                       >
                         {ch.label}
@@ -289,7 +287,7 @@ export function AddFundsView() {
               {/* Dual BDT / USD Auto-Convert Inputs */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="funds-bdt" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label htmlFor="funds-bdt" className="block text-xs font-semibold text-zinc-300 mb-1.5">
                     Deposit Amount (BDT ৳)
                   </label>
                   <input
@@ -301,12 +299,12 @@ export function AddFundsView() {
                     required
                     value={amountBdt}
                     onChange={(e) => handleBdtChange(e.target.value)}
-                    className="w-full min-h-[46px] px-3.5 rounded-xl border border-slate-300 bg-white text-base font-bold text-slate-950 font-[family-name:var(--font-mono)] tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                    className={`${INPUT_DARK} min-h-[46px] px-3.5 text-base font-bold text-white font-[family-name:var(--font-mono)] tabular-nums`}
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="funds-usd" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label htmlFor="funds-usd" className="block text-xs font-semibold text-zinc-300 mb-1.5">
                     Wallet Credit (USD $)
                   </label>
                   <input
@@ -318,7 +316,7 @@ export function AddFundsView() {
                     required
                     value={amountUsd}
                     onChange={(e) => handleUsdChange(e.target.value)}
-                    className="w-full min-h-[46px] px-3.5 rounded-xl border border-slate-300 bg-slate-50 text-base font-bold text-indigo-700 font-[family-name:var(--font-mono)] tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 focus:bg-white"
+                    className={`${INPUT_DARK} min-h-[46px] px-3.5 text-base font-bold text-indigo-300 font-[family-name:var(--font-mono)] tabular-nums`}
                   />
                 </div>
               </div>
@@ -332,8 +330,8 @@ export function AddFundsView() {
                     onClick={() => handleBdtChange(String(preset))}
                     className={`min-h-[38px] rounded-xl border text-xs font-semibold transition-all active:scale-[0.98] font-[family-name:var(--font-mono)] tabular-nums ${
                       Number(amountBdt) === preset
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                        ? 'border-indigo-500/60 bg-indigo-500/20 text-indigo-200'
+                        : 'border-white/10 bg-white/[0.03] text-zinc-300 hover:bg-white/[0.07] hover:border-white/20'
                     }`}
                   >
                     {formatBdt(preset)}
@@ -342,16 +340,16 @@ export function AddFundsView() {
               </div>
 
               {/* Checkout Summary Strip */}
-              <div className="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+              <div className="p-4 rounded-2xl bg-[#09090b]/70 border border-white/10 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <div className="text-xs text-slate-500">You Pay via TakaPulse</div>
-                  <div className="text-lg font-bold text-slate-950 font-[family-name:var(--font-mono)] tabular-nums">
+                  <div className="text-xs text-zinc-400">You Pay via TakaPulse</div>
+                  <div className="text-lg font-bold text-white font-[family-name:var(--font-mono)] tabular-nums">
                     {formatBdt(parsedBdt)}
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-xs text-slate-500">Credited to Wallet</div>
-                  <div className="text-lg font-bold text-emerald-700 font-[family-name:var(--font-mono)] tabular-nums">
+                  <div className="text-xs text-zinc-400">Credited to Wallet</div>
+                  <div className="text-lg font-bold text-emerald-400 font-[family-name:var(--font-mono)] tabular-nums">
                     +{formatUsd(parsedUsd, 2)}
                   </div>
                 </div>
@@ -362,10 +360,10 @@ export function AddFundsView() {
                   role="status"
                   className={`p-3.5 rounded-xl text-xs font-medium border ${
                     notice.type === 'success'
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
                       : notice.type === 'error'
-                        ? 'bg-rose-50 border-rose-200 text-rose-800'
-                        : 'bg-indigo-50 border-indigo-200 text-indigo-900'
+                        ? 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+                        : 'bg-indigo-500/10 border-indigo-500/30 text-indigo-200'
                   }`}
                 >
                   {notice.text}
@@ -375,24 +373,24 @@ export function AddFundsView() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-60 text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] disabled:opacity-60 text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2 transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
               >
                 <CreditCard className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{submitting ? 'Opening Checkout...' : 'Pay via bKash / Nagad / Rocket'}</span>
               </button>
 
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <p className="text-xs text-zinc-500 leading-relaxed">
                 Protected Single-Use Verification ensures your payment is matched automatically and credited once confirmed—no manual screenshots required.
               </p>
             </form>
 
             {/* Active Invoice Status Box */}
             {activeInvoice && (
-              <div className="pt-5 border-t border-slate-200 space-y-3">
+              <div className="pt-5 border-t border-white/10 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="text-xs text-slate-500">Active Checkout Invoice</div>
-                    <div className="inline-flex items-center gap-1 text-sm font-bold text-slate-950 font-[family-name:var(--font-mono)]">
+                    <div className="text-xs text-zinc-400">Active Checkout Invoice</div>
+                    <div className="inline-flex items-center gap-1 text-sm font-bold text-white font-[family-name:var(--font-mono)]">
                       <span>{activeInvoice.invoiceId}</span>
                       <CopyButton
                         value={activeInvoice.invoiceId}
@@ -408,7 +406,7 @@ export function AddFundsView() {
                   {activeInvoice.checkoutUrl && activeInvoice.status === 'Pending' && (
                     <a
                       href={activeInvoice.checkoutUrl}
-                      className="min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-all"
+                      className="min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-all"
                     >
                       <span>Open TakaPulse Checkout</span>
                       <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -418,7 +416,7 @@ export function AddFundsView() {
                     type="button"
                     disabled={checkingId === activeInvoice.depositId}
                     onClick={() => void checkInvoiceStatus(activeInvoice.depositId)}
-                    className="min-h-[40px] px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-all"
+                    className="min-h-[40px] px-4 py-2 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] active:scale-[0.98] text-zinc-200 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-all"
                   >
                     <RefreshCw
                       className={`w-3.5 h-3.5 ${checkingId === activeInvoice.depositId ? 'animate-spin' : ''}`}
@@ -438,20 +436,20 @@ export function AddFundsView() {
         <aside className="lg:col-span-5 min-w-0 space-y-6">
           <ScrollReveal delayMs={75}>
             <section className={`${CARD_SURFACE} p-5 sm:p-6 space-y-3`}>
-              <h2 className="text-sm font-bold text-slate-950 font-[family-name:var(--font-display)] pb-3 border-b border-slate-200/80">
+              <h2 className="text-sm font-bold text-white pb-3 border-b border-white/10">
                 How Instant Top-Up Works
               </h2>
-              <ol className="space-y-2.5 text-xs text-slate-600 leading-relaxed">
+              <ol className="space-y-2.5 text-xs text-zinc-400 leading-relaxed">
                 <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" aria-hidden="true" />
+                  <CheckCircle2 className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>Enter your deposit amount in BDT or USD and select Pay via bKash / Nagad / Rocket.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" aria-hidden="true" />
+                  <CheckCircle2 className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>Complete the guided payment on the hosted TakaPulse checkout screen.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" aria-hidden="true" />
+                  <CheckCircle2 className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>Your BoostGrid wallet credits automatically as soon as payment clears.</span>
                 </li>
               </ol>
@@ -460,26 +458,24 @@ export function AddFundsView() {
 
           <ScrollReveal delayMs={115}>
             <section className={`${CARD_SURFACE} p-5 sm:p-6 space-y-3`}>
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
-                <h2 className="text-sm font-bold text-slate-950 font-[family-name:var(--font-display)]">
-                  Recent Deposits
-                </h2>
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
+                <h2 className="text-sm font-bold text-white">Recent Deposits</h2>
                 <MicroBadge tone="live">TakaPulse</MicroBadge>
               </div>
 
               {(data?.deposits ?? []).length === 0 ? (
-                <p className="text-xs text-slate-500 py-6 text-center">No deposits recorded yet.</p>
+                <p className="text-xs text-zinc-500 py-6 text-center">No deposits recorded yet.</p>
               ) : (
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-white/[0.06]">
                   {(data?.deposits ?? []).slice(0, 8).map((dep) => {
                     const refId = dep.gateway_invoice_id || dep.trx_id || dep.id;
                     return (
                       <div key={dep.id} className="py-3 space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-950 min-w-0">
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-white min-w-0">
                             <span className="shrink-0">{dep.method}</span>
-                            <span className="text-slate-300">·</span>
-                            <span className="font-[family-name:var(--font-mono)] font-medium text-slate-600 truncate">
+                            <span className="text-zinc-600">·</span>
+                            <span className="font-[family-name:var(--font-mono)] font-medium text-zinc-400 truncate">
                               {refId}
                             </span>
                             <CopyButton
@@ -490,21 +486,21 @@ export function AddFundsView() {
                           </span>
                           <DepositStatusText status={dep.status} />
                         </div>
-                        <div className="flex items-center justify-between text-xs text-slate-600 font-[family-name:var(--font-mono)] tabular-nums">
+                        <div className="flex items-center justify-between text-xs text-zinc-400 font-[family-name:var(--font-mono)] tabular-nums">
                           <span>
-                            {formatBdt(dep.amount_bdt)} → <strong className="text-slate-950">{formatUsd(dep.amount_usd, 2)}</strong>
+                            {formatBdt(dep.amount_bdt)} → <strong className="text-emerald-300">{formatUsd(dep.amount_usd, 2)}</strong>
                           </span>
                           {dep.status === 'Pending' ? (
                             <button
                               type="button"
                               disabled={checkingId === dep.id}
                               onClick={() => void checkInvoiceStatus(dep.id)}
-                              className="font-sans text-xs font-semibold text-indigo-700 hover:underline whitespace-nowrap"
+                              className="font-sans text-xs font-semibold text-indigo-300 hover:underline whitespace-nowrap"
                             >
                               {checkingId === dep.id ? 'Checking...' : 'Check Status'}
                             </button>
                           ) : (
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-zinc-500">
                               {new Date(dep.created_at).toLocaleDateString()}
                             </span>
                           )}

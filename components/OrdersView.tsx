@@ -13,6 +13,7 @@ import {
   CopyButton,
   EmptyStateCard,
   HighlightText,
+  INPUT_DARK,
   LivePulseDot,
   MicroBadge,
   ScrollReveal,
@@ -157,15 +158,15 @@ export function OrdersView() {
       <ScrollReveal>
         <section className={`${CARD_SURFACE} p-5 sm:p-6 space-y-5`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="min-w-0 space-y-1">
+            <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <LivePulseDot label="Live Tracking Active" />
                 <MicroBadge tone="neutral">{orders.length} total</MicroBadge>
               </div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-950 font-[family-name:var(--font-display)]">
+              <h1 className="text-2xl font-bold tracking-tight text-white font-[family-name:var(--font-display)]">
                 Orders History
               </h1>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-zinc-400">
                 Track live start counts, remaining delivery, Drip-Feed schedules, and submit 1-click refill or cancel requests.
               </p>
             </div>
@@ -176,14 +177,14 @@ export function OrdersView() {
                   void loadOrders();
                   showToast('Orders refreshed', 'info');
                 }}
-                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.98] text-xs font-semibold text-slate-700 flex items-center gap-1.5 whitespace-nowrap transition-all"
+                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] hover:border-white/20 active:scale-[0.98] text-xs font-semibold text-zinc-200 flex items-center gap-1.5 whitespace-nowrap transition-all"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
                 <span>Refresh</span>
               </button>
               <Link
                 href="/"
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-semibold flex items-center whitespace-nowrap shadow-sm shadow-indigo-600/20 transition-all"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs font-semibold flex items-center whitespace-nowrap shadow-lg shadow-indigo-600/25 transition-all"
               >
                 New Order
               </Link>
@@ -191,7 +192,7 @@ export function OrdersView() {
           </div>
 
           {/* Status Filter Tabs + Search Input */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-4 border-t border-slate-200/80 min-w-0">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-4 border-t border-white/10 min-w-0">
             <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter orders by status">
               {STATUS_FILTERS.map((status) => {
                 const active = statusFilter === status;
@@ -202,16 +203,16 @@ export function OrdersView() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setStatusFilter(status)}
-                    className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-all active:scale-[0.98] whitespace-nowrap flex items-center gap-1.5 ${
+                    className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-all active:scale-[0.98] whitespace-nowrap flex items-center gap-1.5 border ${
                       active
-                        ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80 hover:text-slate-950'
+                        ? 'bg-indigo-600 border-indigo-500 text-white shadow-md shadow-indigo-600/25'
+                        : 'bg-white/[0.03] border-white/10 text-zinc-300 hover:bg-white/[0.07] hover:text-white'
                     }`}
                   >
                     <span>{status}</span>
                     <span
                       className={`font-[family-name:var(--font-mono)] tabular-nums text-[11px] ${
-                        active ? 'text-indigo-100' : 'text-slate-500'
+                        active ? 'text-indigo-200' : 'text-zinc-500'
                       }`}
                     >
                       {counts[status] ?? 0}
@@ -222,14 +223,14 @@ export function OrdersView() {
             </div>
 
             <div className="relative w-full lg:w-72 shrink-0">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+              <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search order ID, service, or link..."
                 aria-label="Search orders"
-                className="w-full min-h-[40px] pl-10 pr-3.5 rounded-xl border border-slate-300 bg-white text-xs text-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                className={`${INPUT_DARK} min-h-[40px] pl-10 pr-3.5 text-xs`}
               />
             </div>
           </div>
@@ -239,8 +240,8 @@ export function OrdersView() {
               role="status"
               className={`p-3.5 rounded-xl border text-xs font-medium ${
                 notice.type === 'error'
-                  ? 'bg-rose-50 border-rose-200 text-rose-800'
-                  : 'bg-indigo-50 border-indigo-200 text-indigo-800'
+                  ? 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+                  : 'bg-indigo-500/10 border-indigo-500/30 text-indigo-200'
               }`}
             >
               {notice.text}
@@ -251,18 +252,18 @@ export function OrdersView() {
 
       {/* Orders Table / Mobile Cards */}
       {loading && orders.length === 0 ? (
-        <section className={`${CARD_SURFACE} p-6 space-y-3 animate-pulse`}>
+        <section className={`${CARD_SURFACE} p-6 space-y-3`}>
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-16 bg-slate-100 rounded-xl" />
+            <div key={i} className="h-16 bg-white/[0.04] border border-white/5 rounded-xl animate-pulse" />
           ))}
         </section>
       ) : error ? (
         <section className={`${CARD_SURFACE} p-8 text-center space-y-3`}>
-          <p className="text-sm text-rose-700">{error}</p>
+          <p className="text-sm text-rose-300">{error}</p>
           <button
             type="button"
             onClick={() => void loadOrders()}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold active:scale-[0.98] transition-all"
+            className="min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold active:scale-[0.98] transition-all"
           >
             Retry
           </button>
@@ -281,13 +282,13 @@ export function OrdersView() {
         </section>
       ) : (
         <>
-          {/* Desktop Table inside rounded-2xl card */}
+          {/* Desktop Table inside glassmorphic obsidian card */}
           <ScrollReveal delayMs={40}>
             <section className={`hidden md:block ${CARD_SURFACE} overflow-hidden`}>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200/90 bg-slate-50/80 text-xs font-semibold text-slate-600">
+                    <tr className="border-b border-white/10 bg-white/[0.02] text-xs font-semibold text-zinc-400">
                       <th className="py-3.5 px-4">ID</th>
                       <th className="py-3.5 px-4">Service & Target</th>
                       <th className="py-3.5 px-4 text-right">Start</th>
@@ -298,7 +299,7 @@ export function OrdersView() {
                       <th className="py-3.5 px-4 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-sm">
+                  <tbody className="divide-y divide-white/[0.06] text-sm">
                     {filteredOrders.map((order) => {
                       const pct = computeDeliveredPercent(order);
                       const canRefill = isRefillEligible(order);
@@ -308,8 +309,8 @@ export function OrdersView() {
                       const isCancelBusy = busyAction?.id === order.id && busyAction.type === 'cancel';
 
                       return (
-                        <tr key={order.id} className="hover:bg-indigo-50/30 transition-colors">
-                          <td className="py-4 px-4 align-top font-[family-name:var(--font-mono)] tabular-nums text-xs font-bold text-slate-900 whitespace-nowrap">
+                        <tr key={order.id} className="hover:bg-white/[0.03] transition-colors">
+                          <td className="py-4 px-4 align-top font-[family-name:var(--font-mono)] tabular-nums text-xs font-bold text-zinc-100 whitespace-nowrap">
                             <div className="inline-flex items-center gap-1">
                               <span>
                                 #<HighlightText text={String(order.id)} query={query} />
@@ -320,21 +321,21 @@ export function OrdersView() {
                                 compact
                               />
                             </div>
-                            <div className="text-[11px] font-normal text-slate-400 mt-0.5">
+                            <div className="text-[11px] font-normal text-zinc-500 mt-0.5">
                               {new Date(order.created_at).toLocaleDateString()}
                             </div>
                           </td>
                           <td className="py-4 px-4 align-top max-w-sm">
-                            <div className="text-xs font-bold text-slate-950 leading-snug">
+                            <div className="text-xs font-bold text-white leading-snug">
                               <HighlightText text={order.service_name || ''} query={query} />
                             </div>
-                            <div className="flex items-center gap-1 mt-1 text-xs text-slate-500 min-w-0">
+                            <div className="flex items-center gap-1 mt-1 text-xs text-zinc-400 min-w-0">
                               {isSafeDisplayHref(order.link) ? (
                                 <a
                                   href={order.link}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="hover:text-indigo-700 truncate inline-flex items-center gap-1"
+                                  className="hover:text-indigo-300 truncate inline-flex items-center gap-1 transition-colors"
                                 >
                                   <span className="truncate">
                                     <HighlightText text={order.link} query={query} />
@@ -353,13 +354,13 @@ export function OrdersView() {
                               />
                             </div>
                             <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-                              <div className="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                              <div className="w-24 h-1.5 bg-white/10 rounded-full overflow-hidden">
                                 <div
-                                  className="h-full bg-indigo-600 rounded-full transition-all duration-300"
+                                  className="h-full bg-gradient-to-r from-indigo-500 to-violet-400 rounded-full transition-all duration-300"
                                   style={{ width: `${pct}%` }}
                                 />
                               </div>
-                              <span className="text-[11px] text-slate-500 font-[family-name:var(--font-mono)] tabular-nums">
+                              <span className="text-[11px] text-zinc-400 font-[family-name:var(--font-mono)] tabular-nums">
                                 {pct}%
                               </span>
                               {order.is_drip_feed === 1 && (
@@ -374,25 +375,23 @@ export function OrdersView() {
                                 <MicroBadge tone="popular">Refill {order.refill_status}</MicroBadge>
                               )}
                               {cancelStatus !== 'None' && (
-                                <span className="text-[11px] text-rose-700 font-semibold">
-                                  · Cancel {cancelStatus}
-                                </span>
+                                <MicroBadge tone="danger">Cancel {cancelStatus}</MicroBadge>
                               )}
                             </div>
                           </td>
-                          <td className="py-4 px-4 align-top text-right font-[family-name:var(--font-mono)] tabular-nums text-xs text-slate-700">
+                          <td className="py-4 px-4 align-top text-right font-[family-name:var(--font-mono)] tabular-nums text-xs text-zinc-300">
                             {order.start_count.toLocaleString()}
                           </td>
-                          <td className="py-4 px-4 align-top text-right font-[family-name:var(--font-mono)] tabular-nums text-xs font-semibold text-slate-950">
+                          <td className="py-4 px-4 align-top text-right font-[family-name:var(--font-mono)] tabular-nums text-xs font-semibold text-white">
                             {order.quantity.toLocaleString()}
                           </td>
-                          <td className="py-4 px-4 align-top text-right font-[family-name:var(--font-mono)] tabular-nums text-xs text-slate-700">
+                          <td className="py-4 px-4 align-top text-right font-[family-name:var(--font-mono)] tabular-nums text-xs text-zinc-300">
                             {order.remains.toLocaleString()}
                           </td>
-                          <td className="py-4 px-4 align-top text-right font-[family-name:var(--font-mono)] tabular-nums text-xs font-bold text-slate-950 whitespace-nowrap">
+                          <td className="py-4 px-4 align-top text-right font-[family-name:var(--font-mono)] tabular-nums text-xs font-bold text-white whitespace-nowrap">
                             {formatUsd(order.charge_usd, 4)}
                             {order.refunded_usd > 0 && (
-                              <div className="text-[11px] font-medium text-emerald-700 mt-0.5">
+                              <div className="text-[11px] font-medium text-emerald-400 mt-0.5">
                                 Refunded {formatUsd(order.refunded_usd, 2)}
                               </div>
                             )}
@@ -407,7 +406,7 @@ export function OrdersView() {
                                   type="button"
                                   disabled={isRefillBusy}
                                   onClick={() => void handleRequestRefill(order.id)}
-                                  className="min-h-[34px] px-2.5 py-1 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 active:scale-[0.98] text-xs font-semibold text-slate-700 inline-flex items-center gap-1 whitespace-nowrap transition-all"
+                                  className="min-h-[34px] px-2.5 py-1 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-indigo-500/15 hover:border-indigo-500/40 hover:text-indigo-200 active:scale-[0.98] text-xs font-semibold text-zinc-200 inline-flex items-center gap-1 whitespace-nowrap transition-all"
                                 >
                                   <RotateCcw className="w-3 h-3" aria-hidden="true" />
                                   <span>{isRefillBusy ? 'Sending...' : 'Refill'}</span>
@@ -418,14 +417,14 @@ export function OrdersView() {
                                   type="button"
                                   disabled={isCancelBusy}
                                   onClick={() => void handleRequestCancel(order.id)}
-                                  className="min-h-[34px] px-2.5 py-1 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 active:scale-[0.98] text-xs font-semibold text-rose-700 inline-flex items-center gap-1 whitespace-nowrap transition-all"
+                                  className="min-h-[34px] px-2.5 py-1 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 active:scale-[0.98] text-xs font-semibold text-rose-300 inline-flex items-center gap-1 whitespace-nowrap transition-all"
                                 >
                                   <Ban className="w-3 h-3" aria-hidden="true" />
                                   <span>{isCancelBusy ? 'Sending...' : 'Request Cancel'}</span>
                                 </button>
                               )}
                               {!canRefill && !canCancel && (
-                                <span className="text-xs text-slate-400">—</span>
+                                <span className="text-xs text-zinc-600">—</span>
                               )}
                             </div>
                           </td>
@@ -438,7 +437,7 @@ export function OrdersView() {
             </section>
           </ScrollReveal>
 
-          {/* Mobile Stacked Rounded-2xl Order Cards */}
+          {/* Mobile Stacked Order Cards */}
           <div className="md:hidden space-y-3.5">
             {filteredOrders.map((order, idx) => {
               const pct = computeDeliveredPercent(order);
@@ -452,7 +451,7 @@ export function OrdersView() {
                 <ScrollReveal key={order.id} delayMs={(idx % 4) * 35}>
                   <article className={`${CARD_INTERACTIVE} p-4 space-y-3`}>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-950 font-[family-name:var(--font-mono)] tabular-nums">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-white font-[family-name:var(--font-mono)] tabular-nums">
                         <span>
                           #<HighlightText text={String(order.id)} query={query} />
                         </span>
@@ -461,17 +460,17 @@ export function OrdersView() {
                           label={`Copied Order ID #${order.id}`}
                           compact
                         />
-                        <span className="text-slate-300 font-sans">·</span>
-                        <span className="font-sans font-semibold text-slate-600">{order.platform}</span>
+                        <span className="text-zinc-600 font-sans">·</span>
+                        <span className="font-sans font-semibold text-zinc-400">{order.platform}</span>
                       </span>
                       <OrderStatusText status={order.status} />
                     </div>
 
                     <div className="space-y-1">
-                      <div className="text-sm font-bold text-slate-950 leading-snug">
+                      <div className="text-sm font-bold text-white leading-snug">
                         <HighlightText text={order.service_name || ''} query={query} />
                       </div>
-                      <div className="flex items-center gap-1 text-xs text-slate-500 min-w-0">
+                      <div className="flex items-center gap-1 text-xs text-zinc-400 min-w-0">
                         <span className="truncate">
                           <HighlightText text={order.link} query={query} />
                         </span>
@@ -482,10 +481,13 @@ export function OrdersView() {
                     {/* Progress bar + Drip / Queue Badges */}
                     <div className="space-y-2">
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                          <div className="h-full bg-indigo-600 rounded-full" style={{ width: `${pct}%` }} />
+                        <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-gradient-to-r from-indigo-500 to-violet-400 rounded-full"
+                            style={{ width: `${pct}%` }}
+                          />
                         </div>
-                        <span className="text-[11px] font-[family-name:var(--font-mono)] tabular-nums text-slate-600 font-semibold">
+                        <span className="text-[11px] font-[family-name:var(--font-mono)] tabular-nums text-zinc-300 font-semibold">
                           {pct}%
                         </span>
                       </div>
@@ -503,30 +505,28 @@ export function OrdersView() {
                             <MicroBadge tone="popular">Refill {order.refill_status}</MicroBadge>
                           )}
                           {cancelStatus !== 'None' && (
-                            <span className="text-[11px] text-rose-700 font-semibold">
-                              Cancel: {cancelStatus}
-                            </span>
+                            <MicroBadge tone="danger">Cancel: {cancelStatus}</MicroBadge>
                           )}
                         </div>
                       )}
                     </div>
 
-                    <div className="grid grid-cols-4 gap-2 pt-2.5 border-t border-slate-100 text-xs font-[family-name:var(--font-mono)] tabular-nums">
+                    <div className="grid grid-cols-4 gap-2 pt-2.5 border-t border-white/[0.08] text-xs font-[family-name:var(--font-mono)] tabular-nums">
                       <div>
-                        <div className="text-[11px] text-slate-400 font-sans">Start</div>
-                        <div className="font-semibold text-slate-800">{order.start_count.toLocaleString()}</div>
+                        <div className="text-[11px] text-zinc-500 font-sans">Start</div>
+                        <div className="font-semibold text-zinc-200">{order.start_count.toLocaleString()}</div>
                       </div>
                       <div>
-                        <div className="text-[11px] text-slate-400 font-sans">Qty</div>
-                        <div className="font-semibold text-slate-950">{order.quantity.toLocaleString()}</div>
+                        <div className="text-[11px] text-zinc-500 font-sans">Qty</div>
+                        <div className="font-semibold text-white">{order.quantity.toLocaleString()}</div>
                       </div>
                       <div>
-                        <div className="text-[11px] text-slate-400 font-sans">Remains</div>
-                        <div className="font-semibold text-slate-800">{order.remains.toLocaleString()}</div>
+                        <div className="text-[11px] text-zinc-500 font-sans">Remains</div>
+                        <div className="font-semibold text-zinc-200">{order.remains.toLocaleString()}</div>
                       </div>
                       <div className="text-right">
-                        <div className="text-[11px] text-slate-400 font-sans">Charge</div>
-                        <div className="font-bold text-slate-950">{formatUsd(order.charge_usd, 2)}</div>
+                        <div className="text-[11px] text-zinc-500 font-sans">Charge</div>
+                        <div className="font-bold text-white">{formatUsd(order.charge_usd, 2)}</div>
                       </div>
                     </div>
 
@@ -537,7 +537,7 @@ export function OrdersView() {
                             type="button"
                             disabled={isRefillBusy}
                             onClick={() => void handleRequestRefill(order.id)}
-                            className="flex-1 min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 active:scale-[0.98] text-xs font-semibold text-slate-800 hover:text-indigo-700 flex items-center justify-center gap-1.5 transition-all"
+                            className="flex-1 min-h-[40px] px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-indigo-500/15 hover:border-indigo-500/40 active:scale-[0.98] text-xs font-semibold text-zinc-200 hover:text-indigo-200 flex items-center justify-center gap-1.5 transition-all"
                           >
                             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>{isRefillBusy ? 'Requesting Refill...' : 'Refill'}</span>
@@ -548,7 +548,7 @@ export function OrdersView() {
                             type="button"
                             disabled={isCancelBusy}
                             onClick={() => void handleRequestCancel(order.id)}
-                            className="flex-1 min-h-[40px] px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 active:scale-[0.98] text-xs font-semibold text-rose-700 flex items-center justify-center gap-1.5 transition-all"
+                            className="flex-1 min-h-[40px] px-3 py-2 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 active:scale-[0.98] text-xs font-semibold text-rose-300 flex items-center justify-center gap-1.5 transition-all"
                           >
                             <Ban className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>{isCancelBusy ? 'Requesting Cancel...' : 'Request Cancel'}</span>

@@ -25,6 +25,7 @@ import {
   CARD_INTERACTIVE,
   CARD_SURFACE,
   CopyButton,
+  INPUT_DARK,
   LivePulseDot,
   MicroBadge,
   ScrollReveal,
@@ -484,15 +485,15 @@ export function AdminView() {
       <ScrollReveal className="max-w-md mx-auto py-8">
         <div className={`${CARD_SURFACE} p-6 sm:p-7 space-y-5`}>
           <div className="space-y-1.5">
-            <div className="w-11 h-11 rounded-2xl bg-indigo-50 ring-1 ring-inset ring-indigo-100 text-indigo-700 flex items-center justify-center mb-3 shadow-xs">
+            <div className="w-11 h-11 rounded-2xl bg-indigo-500/15 ring-1 ring-inset ring-indigo-500/30 text-indigo-300 flex items-center justify-center mb-3 shadow-lg shadow-indigo-950/40">
               <Lock className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-slate-950 font-[family-name:var(--font-display)]">
+              <h1 className="text-xl font-bold text-white font-[family-name:var(--font-display)]">
                 {authMode === 'first_run_claim' ? 'Claim Admin Workspace' : 'Admin Workspace Sign In'}
               </h1>
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-zinc-400 leading-relaxed">
               {authMode === 'first_run_claim'
                 ? 'Set your store administrator credentials once to unlock provider connections, refill/cancel queues, deposit approvals, and automated sync.'
                 : authMode === 'env_passcode'
@@ -504,7 +505,7 @@ export function AdminView() {
           <form onSubmit={handleAuthSubmit} className="space-y-4">
             {authMode === 'first_run_claim' && (
               <div>
-                <label htmlFor="admin-name" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="admin-name" className="block text-xs font-semibold text-zinc-300 mb-1.5">
                   Admin Name
                 </label>
                 <input
@@ -513,14 +514,14 @@ export function AdminView() {
                   required
                   value={authName}
                   onChange={(e) => setAuthName(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-300 text-sm text-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-600 transition-shadow"
+                  className={`${INPUT_DARK} min-h-[44px] px-3.5 text-sm`}
                 />
               </div>
             )}
 
             {authMode !== 'env_passcode' && (
               <div>
-                <label htmlFor="admin-email" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="admin-email" className="block text-xs font-semibold text-zinc-300 mb-1.5">
                   Admin Email
                 </label>
                 <input
@@ -529,13 +530,13 @@ export function AdminView() {
                   required
                   value={authEmail}
                   onChange={(e) => setAuthEmail(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-300 text-sm text-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-600 transition-shadow"
+                  className={`${INPUT_DARK} min-h-[44px] px-3.5 text-sm`}
                 />
               </div>
             )}
 
             <div>
-              <label htmlFor="admin-password" className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label htmlFor="admin-password" className="block text-xs font-semibold text-zinc-300 mb-1.5">
                 {authMode === 'env_passcode' ? 'Admin Passcode' : 'Admin Password'}
               </label>
               <input
@@ -546,12 +547,12 @@ export function AdminView() {
                 value={authPassword}
                 onChange={(e) => setAuthPassword(e.target.value)}
                 placeholder={authMode === 'first_run_claim' ? 'Minimum 8 characters' : 'Enter password'}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-300 text-sm text-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-600 transition-shadow"
+                className={`${INPUT_DARK} min-h-[44px] px-3.5 text-sm`}
               />
             </div>
 
             {authError && (
-              <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800">
+              <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-medium text-rose-200">
                 {authError}
               </div>
             )}
@@ -559,7 +560,7 @@ export function AdminView() {
             <button
               type="submit"
               disabled={authBusy || authMode === 'loading'}
-              className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-60 text-white text-sm font-semibold shadow-sm transition-all"
+              className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] disabled:opacity-60 text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 transition-all"
             >
               {authBusy
                 ? 'Verifying...'
@@ -587,7 +588,7 @@ export function AdminView() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-2xl font-bold tracking-tight text-slate-950 font-[family-name:var(--font-display)]">
+                <h1 className="text-2xl font-bold tracking-tight text-white font-[family-name:var(--font-display)]">
                   Admin Control Workspace
                 </h1>
                 <MicroBadge tone="live">
@@ -595,8 +596,8 @@ export function AdminView() {
                   <span>Operations Live</span>
                 </MicroBadge>
               </div>
-              <p className="text-xs text-slate-500 mt-1.5">
-                Signed in as <strong className="text-slate-800">{overview?.admin.email}</strong> ·{' '}
+              <p className="text-xs text-zinc-400 mt-1.5">
+                Signed in as <strong className="text-zinc-200">{overview?.admin.email}</strong> ·{' '}
                 {overview?.servicesCount ?? 0} active services · {metrics?.totalUsers ?? 0} users
               </p>
             </div>
@@ -605,7 +606,7 @@ export function AdminView() {
                 type="button"
                 disabled={cronBusy}
                 onClick={() => void handleRunCronSync()}
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shadow-xs transition-all"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shadow-lg shadow-indigo-600/25 transition-all"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${cronBusy ? 'animate-spin' : ''}`} aria-hidden="true" />
                 <span>{cronBusy ? 'Syncing Providers...' : 'Run Cron Sync Now'}</span>
@@ -617,7 +618,7 @@ export function AdminView() {
                   setOverview(null);
                   showToast('Signed out of Admin workspace', 'info');
                 }}
-                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-all"
+                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] hover:border-white/20 active:scale-[0.98] text-zinc-200 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-all"
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Sign Out</span>
@@ -630,8 +631,8 @@ export function AdminView() {
               role="status"
               className={`p-3 rounded-xl text-xs font-medium border ${
                 banner.type === 'success'
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                  : 'bg-rose-50 border-rose-200 text-rose-800'
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+                  : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
               }`}
             >
               {banner.text}
@@ -645,52 +646,52 @@ export function AdminView() {
         <ScrollReveal delayMs={0}>
           <div className={`${CARD_INTERACTIVE} p-4 sm:p-5 h-full flex flex-col justify-between`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-500">Net Order Volume</span>
+              <span className="text-xs font-medium text-zinc-400">Net Order Volume</span>
               <MicroBadge tone="verified">Revenue</MicroBadge>
             </div>
-            <div className="text-xl sm:text-2xl font-bold text-slate-950 font-[family-name:var(--font-mono)] tabular-nums mt-2">
+            <div className="text-xl sm:text-2xl font-bold text-white font-[family-name:var(--font-mono)] tabular-nums mt-2">
               <AnimatedCounter value={metrics?.totalRevenueUsd ?? 0} format={(n) => formatUsd(n, 2)} />
             </div>
-            <div className="text-xs text-slate-500 mt-1">{metrics?.totalOrders ?? 0} total orders</div>
+            <div className="text-xs text-zinc-400 mt-1">{metrics?.totalOrders ?? 0} total orders</div>
           </div>
         </ScrollReveal>
 
         <ScrollReveal delayMs={45}>
           <div className={`${CARD_INTERACTIVE} p-4 sm:p-5 h-full flex flex-col justify-between`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-500">Pending / Active</span>
+              <span className="text-xs font-medium text-zinc-400">Pending / Active</span>
               <MicroBadge tone="instant">Synced</MicroBadge>
             </div>
-            <div className="text-xl sm:text-2xl font-bold text-indigo-700 font-[family-name:var(--font-mono)] tabular-nums mt-2">
+            <div className="text-xl sm:text-2xl font-bold text-indigo-300 font-[family-name:var(--font-mono)] tabular-nums mt-2">
               <AnimatedCounter value={metrics?.pendingOrders ?? 0} format={(n) => String(Math.round(n))} />
             </div>
-            <div className="text-xs text-slate-500 mt-1">Synced every 5 mins via Cron</div>
+            <div className="text-xs text-zinc-400 mt-1">Synced every 5 mins via Cron</div>
           </div>
         </ScrollReveal>
 
         <ScrollReveal delayMs={90}>
           <div className={`${CARD_INTERACTIVE} p-4 sm:p-5 h-full flex flex-col justify-between`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-500">Pending Deposits</span>
-              <MicroBadge tone="neutral">BDT</MicroBadge>
+              <span className="text-xs font-medium text-zinc-400">Pending Deposits</span>
+              <MicroBadge tone="warning">BDT</MicroBadge>
             </div>
-            <div className="text-xl sm:text-2xl font-bold text-amber-700 font-[family-name:var(--font-mono)] tabular-nums mt-2">
+            <div className="text-xl sm:text-2xl font-bold text-amber-300 font-[family-name:var(--font-mono)] tabular-nums mt-2">
               <AnimatedCounter value={metrics?.pendingDeposits ?? 0} format={(n) => String(Math.round(n))} />
             </div>
-            <div className="text-xs text-slate-500 mt-1">bKash · Nagad · Rocket</div>
+            <div className="text-xs text-zinc-400 mt-1">bKash · Nagad · Rocket</div>
           </div>
         </ScrollReveal>
 
         <ScrollReveal delayMs={135}>
           <div className={`${CARD_INTERACTIVE} p-4 sm:p-5 h-full flex flex-col justify-between`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-500">Refill & Cancel</span>
+              <span className="text-xs font-medium text-zinc-400">Refill & Cancel</span>
               <MicroBadge tone="popular">Queue</MicroBadge>
             </div>
-            <div className="text-xl sm:text-2xl font-bold text-violet-700 font-[family-name:var(--font-mono)] tabular-nums mt-2">
+            <div className="text-xl sm:text-2xl font-bold text-violet-300 font-[family-name:var(--font-mono)] tabular-nums mt-2">
               <AnimatedCounter value={totalActionQueue} format={(n) => String(Math.round(n))} />
             </div>
-            <div className="text-xs text-slate-500 mt-1">
+            <div className="text-xs text-zinc-400 mt-1">
               {metrics?.refillRequests ?? 0} refill · {metrics?.cancelRequests ?? 0} cancel
             </div>
           </div>
@@ -698,7 +699,7 @@ export function AdminView() {
       </div>
 
       {/* Segmented Admin Tabs */}
-      <div className="flex flex-wrap items-center gap-1 p-1.5 bg-slate-200/75 rounded-2xl w-fit max-w-full shadow-inner" role="tablist">
+      <div className="flex flex-wrap items-center gap-1 p-1.5 bg-[#0f111a]/90 border border-white/10 rounded-2xl w-fit max-w-full" role="tablist">
         {(
           [
             { id: 'orders', label: `Orders & Queue (${overview?.orders.length ?? 0})` },
@@ -715,8 +716,8 @@ export function AdminView() {
             onClick={() => setActiveTab(t.id)}
             className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold active:scale-[0.98] transition-all whitespace-nowrap ${
               activeTab === t.id
-                ? 'bg-white text-slate-950 shadow-sm ring-1 ring-slate-200/70'
-                : 'text-slate-600 hover:text-slate-950 hover:bg-white/40'
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
+                : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
             }`}
           >
             {t.label}
@@ -728,7 +729,7 @@ export function AdminView() {
       {activeTab === 'orders' && (
         <section className={`${CARD_SURFACE} overflow-hidden`}>
           {/* Sub-filter bar */}
-          <div className="px-4 sm:px-5 py-3 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center gap-1.5">
+          <div className="px-4 sm:px-5 py-3 border-b border-white/10 bg-white/[0.02] flex flex-wrap items-center gap-1.5">
             {(
               [
                 { id: 'all', label: `All Orders (${overview?.orders.length ?? 0})` },
@@ -740,10 +741,10 @@ export function AdminView() {
                 key={f.id}
                 type="button"
                 onClick={() => setOrderQueueFilter(f.id)}
-                className={`min-h-[34px] px-3 py-1.5 rounded-xl text-xs font-medium active:scale-[0.98] transition-all whitespace-nowrap ${
+                className={`min-h-[34px] px-3 py-1.5 rounded-xl text-xs font-medium active:scale-[0.98] transition-all whitespace-nowrap border ${
                   orderQueueFilter === f.id
-                    ? 'bg-indigo-600 text-white font-semibold shadow-xs'
-                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 hover:border-slate-300'
+                    ? 'bg-indigo-600 border-indigo-500 text-white font-semibold shadow-sm shadow-indigo-600/25'
+                    : 'bg-white/[0.03] border-white/10 text-zinc-300 hover:bg-white/[0.07] hover:text-white'
                 }`}
               >
                 {f.label}
@@ -752,24 +753,28 @@ export function AdminView() {
           </div>
 
           {loading && !overview ? (
-            <div className="p-8 text-center text-xs text-slate-500">Loading order queue...</div>
+            <div className="p-5 space-y-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-20 rounded-xl bg-white/[0.04] border border-white/5 animate-pulse" />
+              ))}
+            </div>
           ) : filteredOrders.length === 0 ? (
-            <div className="p-8 text-center text-xs text-slate-500">
+            <div className="p-8 text-center text-xs text-zinc-400">
               No orders in this queue right now.
             </div>
           ) : (
-            <div className="divide-y divide-slate-200">
+            <div className="divide-y divide-white/[0.07]">
               {filteredOrders.map((order) => {
                 const isEditing = editingOrderId === order.id;
                 const cancelRequested = order.cancel_status === 'Requested';
                 const refillRequested = order.refill_status === 'Requested';
 
                 return (
-                  <div key={order.id} className="p-4 sm:p-5 space-y-3 hover:bg-slate-50/60 transition-colors">
+                  <div key={order.id} className="p-4 sm:p-5 space-y-3 hover:bg-white/[0.025] transition-colors">
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                       <div className="min-w-0 space-y-1.5">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs">
-                          <span className="inline-flex items-center gap-1 font-bold text-slate-950 font-[family-name:var(--font-mono)] tabular-nums">
+                          <span className="inline-flex items-center gap-1 font-bold text-white font-[family-name:var(--font-mono)] tabular-nums">
                             <span>#{order.id}</span>
                             <CopyButton
                               value={String(order.id)}
@@ -779,8 +784,8 @@ export function AdminView() {
                             />
                           </span>
                           <OrderStatusText status={order.status} />
-                          <span className="text-slate-300">·</span>
-                          <span className="text-slate-600">{order.user_email}</span>
+                          <span className="text-zinc-600">·</span>
+                          <span className="text-zinc-400">{order.user_email}</span>
                           {order.is_drip_feed === 1 && (
                             <MicroBadge tone="instant">
                               <Repeat className="w-3 h-3" aria-hidden="true" />
@@ -790,7 +795,7 @@ export function AdminView() {
                             </MicroBadge>
                           )}
                           {order.provider_order_id && (
-                            <span className="inline-flex items-center gap-1 font-[family-name:var(--font-mono)] text-slate-500">
+                            <span className="inline-flex items-center gap-1 font-[family-name:var(--font-mono)] text-zinc-400">
                               <span>Ext: {order.provider_order_id}</span>
                               <CopyButton
                                 value={String(order.provider_order_id)}
@@ -806,14 +811,14 @@ export function AdminView() {
                             </MicroBadge>
                           )}
                           {order.cancel_status && order.cancel_status !== 'None' && (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-rose-50 ring-1 ring-inset ring-rose-200/80 text-[11px] font-semibold text-rose-700 whitespace-nowrap">
+                            <MicroBadge tone="danger">
                               Cancel: {order.cancel_status}
-                            </span>
+                            </MicroBadge>
                           )}
                         </div>
-                        <div className="text-sm font-semibold text-slate-900">{order.service_name}</div>
+                        <div className="text-sm font-semibold text-zinc-100">{order.service_name}</div>
                         <div className="flex items-center gap-1 min-w-0">
-                          <span className="text-xs text-slate-500 truncate">{order.link}</span>
+                          <span className="text-xs text-zinc-400 truncate">{order.link}</span>
                           <CopyButton
                             value={order.link}
                             label="Target link copied"
@@ -821,10 +826,12 @@ export function AdminView() {
                             compact
                           />
                         </div>
-                        <div className="text-xs text-slate-600 font-[family-name:var(--font-mono)] tabular-nums">
+                        <div className="text-xs text-zinc-400 font-[family-name:var(--font-mono)] tabular-nums">
                           Start {order.start_count.toLocaleString()} · Qty {order.quantity.toLocaleString()} · Remains{' '}
-                          {order.remains.toLocaleString()} · Charge {formatUsd(order.charge_usd, 4)}
-                          {order.refunded_usd > 0 ? ` · Refunded ${formatUsd(order.refunded_usd, 2)}` : ''}
+                          {order.remains.toLocaleString()} · Charge <span className="text-zinc-200">{formatUsd(order.charge_usd, 4)}</span>
+                          {order.refunded_usd > 0 ? (
+                            <span className="text-emerald-400"> · Refunded {formatUsd(order.refunded_usd, 2)}</span>
+                          ) : ''}
                         </div>
                       </div>
 
@@ -835,7 +842,7 @@ export function AdminView() {
                               type="button"
                               disabled={orderActionBusy}
                               onClick={() => void handleOrderAction(order.id, 'approve_cancel')}
-                              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white text-xs font-semibold inline-flex items-center gap-1 shadow-xs transition-all whitespace-nowrap"
+                              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[0.98] text-white text-xs font-semibold inline-flex items-center gap-1 shadow-sm shadow-rose-600/20 transition-all whitespace-nowrap"
                             >
                               <Ban className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>Approve Cancel & Refund</span>
@@ -844,7 +851,7 @@ export function AdminView() {
                               type="button"
                               disabled={orderActionBusy}
                               onClick={() => void handleOrderAction(order.id, 'reject_cancel')}
-                              className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 text-xs font-semibold transition-all whitespace-nowrap"
+                              className="min-h-[38px] px-3 py-1.5 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] active:scale-[0.98] text-zinc-200 text-xs font-semibold transition-all whitespace-nowrap"
                             >
                               Reject Cancel
                             </button>
@@ -862,7 +869,7 @@ export function AdminView() {
                                 refillStatus: 'Completed',
                               })
                             }
-                            className="min-h-[38px] px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 active:scale-[0.98] text-white text-xs font-semibold inline-flex items-center gap-1 shadow-xs transition-all whitespace-nowrap"
+                            className="min-h-[38px] px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 active:scale-[0.98] text-white text-xs font-semibold inline-flex items-center gap-1 shadow-sm shadow-violet-600/20 transition-all whitespace-nowrap"
                           >
                             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Mark Refilled</span>
@@ -871,7 +878,11 @@ export function AdminView() {
                         <button
                           type="button"
                           onClick={() => openOrderEditor(order)}
-                          className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] text-xs font-semibold text-slate-800 transition-all whitespace-nowrap"
+                          className={`min-h-[38px] px-3.5 py-1.5 rounded-xl border active:scale-[0.98] text-xs font-semibold transition-all whitespace-nowrap ${
+                            isEditing
+                              ? 'border-indigo-500/50 bg-indigo-500/20 text-indigo-200'
+                              : 'border-white/10 bg-white/[0.04] hover:bg-white/[0.08] hover:border-white/20 text-zinc-200'
+                          }`}
                         >
                           {isEditing ? 'Close' : 'Manage / Refund'}
                         </button>
@@ -879,14 +890,14 @@ export function AdminView() {
                     </div>
 
                     {isEditing && (
-                      <div className="pt-4 border-t border-slate-100 space-y-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                      <div className="pt-4 mt-2 border-t border-white/10 bg-[#09090b]/50 -mx-4 sm:-mx-5 px-4 sm:px-5 pb-2 space-y-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
                           <div>
-                            <label className="block text-xs font-medium text-slate-600 mb-1">Order Status</label>
+                            <label className="block text-xs font-medium text-zinc-400 mb-1">Order Status</label>
                             <select
                               value={editStatus}
                               onChange={(e) => setEditStatus(e.target.value as OrderStatus)}
-                              className="w-full min-h-[40px] px-3 rounded-lg border border-slate-300 text-xs bg-white"
+                              className={`${INPUT_DARK} min-h-[40px] px-3 text-xs`}
                             >
                               {ORDER_STATUSES.map((st) => (
                                 <option key={st} value={st}>
@@ -896,32 +907,32 @@ export function AdminView() {
                             </select>
                           </div>
                           <div>
-                            <label className="block text-xs font-medium text-slate-600 mb-1">Start Count</label>
+                            <label className="block text-xs font-medium text-zinc-400 mb-1">Start Count</label>
                             <input
                               type="number"
                               min={0}
                               value={editStart}
                               onChange={(e) => setEditStart(e.target.value)}
-                              className="w-full min-h-[40px] px-3 rounded-lg border border-slate-300 text-xs font-[family-name:var(--font-mono)]"
+                              className={`${INPUT_DARK} min-h-[40px] px-3 text-xs font-[family-name:var(--font-mono)]`}
                             />
                           </div>
                           <div>
-                            <label className="block text-xs font-medium text-slate-600 mb-1">Remains</label>
+                            <label className="block text-xs font-medium text-zinc-400 mb-1">Remains</label>
                             <input
                               type="number"
                               min={0}
                               max={order.quantity}
                               value={editRemains}
                               onChange={(e) => setEditRemains(e.target.value)}
-                              className="w-full min-h-[40px] px-3 rounded-lg border border-slate-300 text-xs font-[family-name:var(--font-mono)]"
+                              className={`${INPUT_DARK} min-h-[40px] px-3 text-xs font-[family-name:var(--font-mono)]`}
                             />
                           </div>
                           <div>
-                            <label className="block text-xs font-medium text-slate-600 mb-1">Refill Queue</label>
+                            <label className="block text-xs font-medium text-zinc-400 mb-1">Refill Queue</label>
                             <select
                               value={editRefill}
                               onChange={(e) => setEditRefill(e.target.value as RefillStatus)}
-                              className="w-full min-h-[40px] px-3 rounded-lg border border-slate-300 text-xs bg-white"
+                              className={`${INPUT_DARK} min-h-[40px] px-3 text-xs`}
                             >
                               {REFILL_STATUSES.map((rf) => (
                                 <option key={rf} value={rf}>
@@ -937,7 +948,7 @@ export function AdminView() {
                             type="button"
                             disabled={orderActionBusy}
                             onClick={() => void handleOrderAction(order.id, 'update')}
-                            className="min-h-[38px] px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-semibold shadow-xs transition-all whitespace-nowrap"
+                            className="min-h-[38px] px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs font-semibold shadow-sm shadow-indigo-600/25 transition-all whitespace-nowrap"
                           >
                             Save Status
                           </button>
@@ -945,7 +956,7 @@ export function AdminView() {
                             type="button"
                             disabled={orderActionBusy}
                             onClick={() => void handleOrderAction(order.id, 'partial_refund')}
-                            className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-violet-200 bg-violet-50 hover:bg-violet-100 active:scale-[0.98] text-violet-800 text-xs font-semibold transition-all whitespace-nowrap"
+                            className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-violet-500/30 bg-violet-500/15 hover:bg-violet-500/25 active:scale-[0.98] text-violet-200 text-xs font-semibold transition-all whitespace-nowrap"
                           >
                             Process Partial Refund
                           </button>
@@ -953,7 +964,7 @@ export function AdminView() {
                             type="button"
                             disabled={orderActionBusy}
                             onClick={() => void handleOrderAction(order.id, 'full_refund')}
-                            className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 active:scale-[0.98] text-rose-800 text-xs font-semibold transition-all whitespace-nowrap"
+                            className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 active:scale-[0.98] text-rose-200 text-xs font-semibold transition-all whitespace-nowrap"
                           >
                             Cancel & Full Refund
                           </button>
@@ -971,22 +982,22 @@ export function AdminView() {
       {/* TAB 2: DEPOSITS APPROVAL (TakaPulse / bKash / Nagad / Rocket) */}
       {activeTab === 'deposits' && (
         <ScrollReveal>
-          <section className={`${CARD_SURFACE} overflow-hidden divide-y divide-slate-200/80`}>
+          <section className={`${CARD_SURFACE} overflow-hidden divide-y divide-white/[0.07]`}>
             {(overview?.deposits ?? []).length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-500">No deposit submissions yet.</div>
+              <div className="p-8 text-center text-xs text-zinc-400">No deposit submissions yet.</div>
             ) : (
               (overview?.deposits ?? []).map((dep) => {
                 const refId = dep.gateway_invoice_id || dep.trx_id || dep.id;
                 return (
                   <div
                     key={dep.id}
-                    className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/60 transition-colors"
+                    className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white/[0.025] transition-colors"
                   >
                     <div className="space-y-1.5 min-w-0">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs">
                         <MicroBadge tone="instant">{dep.gateway || 'TakaPulse'}</MicroBadge>
-                        <span className="font-semibold text-slate-800">{dep.method}</span>
-                        <span className="inline-flex items-center gap-1 font-[family-name:var(--font-mono)] font-semibold text-indigo-700">
+                        <span className="font-semibold text-zinc-200">{dep.method}</span>
+                        <span className="inline-flex items-center gap-1 font-[family-name:var(--font-mono)] font-semibold text-indigo-300">
                           <span>{refId}</span>
                           <CopyButton
                             value={refId}
@@ -996,17 +1007,17 @@ export function AdminView() {
                           />
                         </span>
                         <DepositStatusText status={dep.status} />
-                        <span className="text-slate-300">·</span>
-                        <span className="text-slate-600 truncate">{dep.user_email}</span>
+                        <span className="text-zinc-600">·</span>
+                        <span className="text-zinc-400 truncate">{dep.user_email}</span>
                       </div>
-                      <div className="text-sm font-semibold text-slate-950 font-[family-name:var(--font-mono)] tabular-nums">
+                      <div className="text-sm font-semibold text-white font-[family-name:var(--font-mono)] tabular-nums">
                         {formatBdt(dep.amount_bdt)} → {formatUsd(dep.amount_usd, 2)}
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400">
                         {dep.trx_id ? (
                           <span className="inline-flex items-center gap-1">
                             <span>TrxID:</span>
-                            <span className="font-[family-name:var(--font-mono)] text-slate-700">{dep.trx_id}</span>
+                            <span className="font-[family-name:var(--font-mono)] text-zinc-200">{dep.trx_id}</span>
                             <CopyButton
                               value={dep.trx_id}
                               label="TrxID copied"
@@ -1018,7 +1029,7 @@ export function AdminView() {
                         {dep.sender_number ? (
                           <span className="inline-flex items-center gap-1">
                             <span>Sender:</span>
-                            <span className="font-[family-name:var(--font-mono)] text-slate-700">{dep.sender_number}</span>
+                            <span className="font-[family-name:var(--font-mono)] text-zinc-200">{dep.sender_number}</span>
                             <CopyButton
                               value={dep.sender_number}
                               label="Sender number copied"
@@ -1037,7 +1048,7 @@ export function AdminView() {
                           type="button"
                           disabled={depositBusyId === dep.id}
                           onClick={() => void handleDepositDecision(dep.id, 'Approved')}
-                          className="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition-all whitespace-nowrap"
+                          className="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm shadow-emerald-600/20 transition-all whitespace-nowrap"
                         >
                           <Check className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Approve & Credit</span>
@@ -1046,14 +1057,14 @@ export function AdminView() {
                           type="button"
                           disabled={depositBusyId === dep.id}
                           onClick={() => void handleDepositDecision(dep.id, 'Rejected')}
-                          className="min-h-[40px] px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 active:scale-[0.98] disabled:opacity-60 text-rose-800 text-xs font-semibold inline-flex items-center gap-1 transition-all whitespace-nowrap"
+                          className="min-h-[40px] px-3 py-2 rounded-xl border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 active:scale-[0.98] disabled:opacity-60 text-rose-200 text-xs font-semibold inline-flex items-center gap-1 transition-all whitespace-nowrap"
                         >
                           <X className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Reject</span>
                         </button>
                       </div>
                     ) : (
-                      <span className="text-xs text-slate-400 whitespace-nowrap">
+                      <span className="text-xs text-zinc-500 whitespace-nowrap">
                         Reviewed {dep.reviewed_at ? new Date(dep.reviewed_at).toLocaleDateString() : ''}
                       </span>
                     )}
@@ -1071,12 +1082,12 @@ export function AdminView() {
           {/* Add New Provider Form */}
           <ScrollReveal className="lg:col-span-5">
             <section className={`${CARD_SURFACE} p-5 sm:p-6`}>
-              <h2 className="text-base font-bold text-slate-950 font-[family-name:var(--font-display)] pb-3 mb-4 border-b border-slate-200/80">
+              <h2 className="text-base font-bold text-white font-[family-name:var(--font-display)] pb-3 mb-4 border-b border-white/10">
                 Connect SMM API Provider
               </h2>
               <form onSubmit={handleCreateProvider} className="space-y-3.5">
                 <div>
-                  <label htmlFor="prov-name" className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label htmlFor="prov-name" className="block text-xs font-semibold text-zinc-300 mb-1">
                     Provider Name
                   </label>
                   <input
@@ -1086,11 +1097,11 @@ export function AdminView() {
                     value={provName}
                     onChange={(e) => setProvName(e.target.value)}
                     placeholder="e.g. GlobalBoost Wholesale"
-                    className="w-full min-h-[42px] px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    className={`${INPUT_DARK} min-h-[42px] px-3.5 text-sm`}
                   />
                 </div>
                 <div>
-                  <label htmlFor="prov-url" className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label htmlFor="prov-url" className="block text-xs font-semibold text-zinc-300 mb-1">
                     SMM v2 API URL
                   </label>
                   <input
@@ -1100,12 +1111,12 @@ export function AdminView() {
                     value={provUrl}
                     onChange={(e) => setProvUrl(e.target.value)}
                     placeholder="https://provider.example.com/api/v2"
-                    className="w-full min-h-[42px] px-3.5 rounded-xl border border-slate-300 text-sm font-[family-name:var(--font-mono)] focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    className={`${INPUT_DARK} min-h-[42px] px-3.5 text-sm font-[family-name:var(--font-mono)]`}
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2">
-                    <label htmlFor="prov-key" className="block text-xs font-semibold text-slate-700 mb-1">
+                    <label htmlFor="prov-key" className="block text-xs font-semibold text-zinc-300 mb-1">
                       Provider API Key
                     </label>
                     <input
@@ -1115,11 +1126,11 @@ export function AdminView() {
                       value={provKey}
                       onChange={(e) => setProvKey(e.target.value)}
                       placeholder="Upstream API key"
-                      className="w-full min-h-[42px] px-3.5 rounded-xl border border-slate-300 text-sm font-[family-name:var(--font-mono)] focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                      className={`${INPUT_DARK} min-h-[42px] px-3.5 text-sm font-[family-name:var(--font-mono)]`}
                     />
                   </div>
                   <div>
-                    <label htmlFor="prov-markup" className="block text-xs font-semibold text-slate-700 mb-1">
+                    <label htmlFor="prov-markup" className="block text-xs font-semibold text-zinc-300 mb-1">
                       Markup %
                     </label>
                     <input
@@ -1130,17 +1141,17 @@ export function AdminView() {
                       required
                       value={provMarkup}
                       onChange={(e) => setProvMarkup(e.target.value)}
-                      className="w-full min-h-[42px] px-3.5 rounded-xl border border-slate-300 text-sm font-[family-name:var(--font-mono)] focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                      className={`${INPUT_DARK} min-h-[42px] px-3.5 text-sm font-[family-name:var(--font-mono)]`}
                     />
                   </div>
                 </div>
-                <p className="text-xs text-slate-500">
-                  All outbound provider requests enforce a strict 3-second timeout (<span className="font-[family-name:var(--font-mono)]">AbortSignal.timeout(3000)</span>) and SSRF host filtering.
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  All outbound provider requests enforce a strict 3-second timeout (<span className="font-[family-name:var(--font-mono)] text-zinc-300">AbortSignal.timeout(3000)</span>) and SSRF host filtering.
                 </p>
                 <button
                   type="submit"
                   disabled={provSubmitting}
-                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 shadow-xs transition-all"
+                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-600/25 transition-all"
                 >
                   <Plus className="w-4 h-4" aria-hidden="true" />
                   <span>{provSubmitting ? 'Connecting...' : 'Save Provider'}</span>
@@ -1151,30 +1162,30 @@ export function AdminView() {
 
           {/* Connected Providers List */}
           <ScrollReveal delayMs={60} className="lg:col-span-7">
-            <section className={`${CARD_SURFACE} overflow-hidden divide-y divide-slate-200/80`}>
-              <div className="p-5 border-b border-slate-200/80">
-                <h2 className="text-base font-bold text-slate-950 font-[family-name:var(--font-display)]">
+            <section className={`${CARD_SURFACE} overflow-hidden divide-y divide-white/[0.07]`}>
+              <div className="p-5 border-b border-white/10">
+                <h2 className="text-base font-bold text-white font-[family-name:var(--font-display)]">
                   Connected Providers
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-zinc-400 mt-0.5">
                   Import upstream catalogs with automatic profit markup and auto-forward incoming customer orders.
                 </p>
               </div>
               {(overview?.providers ?? []).length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-500">No providers connected yet.</div>
+                <div className="p-8 text-center text-xs text-zinc-400">No providers connected yet.</div>
               ) : (
                 (overview?.providers ?? []).map((prov) => (
-                  <div key={prov.id} className="p-5 space-y-3 hover:bg-slate-50/60 transition-colors">
+                  <div key={prov.id} className="p-5 space-y-3 hover:bg-white/[0.025] transition-colors">
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                       <div className="min-w-0 space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-slate-950">
+                        <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-white">
                           <span>{prov.name}</span>
                           <MicroBadge tone="instant">
                             <span className="font-[family-name:var(--font-mono)]">+{prov.markup_percent}% markup</span>
                           </MicroBadge>
                         </div>
                         <div className="flex items-center gap-1 min-w-0">
-                          <span className="text-xs text-slate-500 font-[family-name:var(--font-mono)] truncate">
+                          <span className="text-xs text-zinc-400 font-[family-name:var(--font-mono)] truncate">
                             {prov.api_url}
                           </span>
                           <CopyButton
@@ -1184,9 +1195,9 @@ export function AdminView() {
                             compact
                           />
                         </div>
-                        <div className="text-xs text-slate-600 font-[family-name:var(--font-mono)] tabular-nums">
-                          Balance: <strong className="text-slate-950">{formatUsd(prov.balance, 2)}</strong> · Key:{' '}
-                          {prov.api_key}
+                        <div className="text-xs text-zinc-400 font-[family-name:var(--font-mono)] tabular-nums">
+                          Balance: <strong className="text-white">{formatUsd(prov.balance, 2)}</strong> · Key:{' '}
+                          <span className="text-zinc-300">{prov.api_key}</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
@@ -1194,7 +1205,7 @@ export function AdminView() {
                           type="button"
                           disabled={provBusyId === prov.id}
                           onClick={() => void handleImportServices(prov.id, prov.name)}
-                          className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-[0.98] border border-indigo-200 text-indigo-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap"
+                          className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-[0.98] border border-indigo-500/30 text-indigo-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap"
                         >
                           <DownloadCloud className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>{provBusyId === prov.id ? 'Importing...' : 'Import Services'}</span>
@@ -1204,7 +1215,7 @@ export function AdminView() {
                           disabled={provBusyId === prov.id}
                           onClick={() => void handleDeleteProvider(prov.id)}
                           aria-label={`Remove ${prov.name}`}
-                          className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-slate-200 hover:bg-rose-50 hover:border-rose-200 active:scale-95 text-slate-500 hover:text-rose-700 transition-all"
+                          className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] hover:bg-rose-500/15 hover:border-rose-500/30 active:scale-95 text-zinc-400 hover:text-rose-300 transition-all"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1224,13 +1235,13 @@ export function AdminView() {
           {/* Publish Update Form */}
           <ScrollReveal className="lg:col-span-5">
             <section className={`${CARD_SURFACE} p-5 sm:p-6`}>
-              <h2 className="text-base font-bold text-slate-950 font-[family-name:var(--font-display)] pb-3 mb-4 border-b border-slate-200/80 flex items-center gap-2">
-                <Megaphone className="w-4 h-4 text-indigo-600" aria-hidden="true" />
+              <h2 className="text-base font-bold text-white font-[family-name:var(--font-display)] pb-3 mb-4 border-b border-white/10 flex items-center gap-2">
+                <Megaphone className="w-4 h-4 text-indigo-400" aria-hidden="true" />
                 <span>Publish Service Update</span>
               </h2>
               <form onSubmit={handleCreateAnnouncement} className="space-y-3.5">
                 <div>
-                  <label htmlFor="ann-title" className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label htmlFor="ann-title" className="block text-xs font-semibold text-zinc-300 mb-1">
                     Headline
                   </label>
                   <input
@@ -1240,19 +1251,19 @@ export function AdminView() {
                     value={annTitle}
                     onChange={(e) => setAnnTitle(e.target.value)}
                     placeholder="e.g. Instagram Followers Speed Boosted"
-                    className="w-full min-h-[42px] px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    className={`${INPUT_DARK} min-h-[42px] px-3.5 text-sm`}
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="ann-cat" className="block text-xs font-semibold text-slate-700 mb-1">
+                    <label htmlFor="ann-cat" className="block text-xs font-semibold text-zinc-300 mb-1">
                       Update Type
                     </label>
                     <select
                       id="ann-cat"
                       value={annCategory}
                       onChange={(e) => setAnnCategory(e.target.value as AnnouncementCategory)}
-                      className="w-full min-h-[42px] px-3.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                      className={`${INPUT_DARK} min-h-[42px] px-3.5 text-sm`}
                     >
                       {ANNOUNCEMENT_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
@@ -1262,7 +1273,7 @@ export function AdminView() {
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="ann-svc" className="block text-xs font-semibold text-slate-700 mb-1">
+                    <label htmlFor="ann-svc" className="block text-xs font-semibold text-zinc-300 mb-1">
                       Service ID (Optional)
                     </label>
                     <input
@@ -1272,12 +1283,12 @@ export function AdminView() {
                       value={annServiceId}
                       onChange={(e) => setAnnServiceId(e.target.value)}
                       placeholder="e.g. 101"
-                      className="w-full min-h-[42px] px-3.5 rounded-xl border border-slate-300 text-sm font-[family-name:var(--font-mono)] focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                      className={`${INPUT_DARK} min-h-[42px] px-3.5 text-sm font-[family-name:var(--font-mono)]`}
                     />
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="ann-msg" className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label htmlFor="ann-msg" className="block text-xs font-semibold text-zinc-300 mb-1">
                     Update Details
                   </label>
                   <textarea
@@ -1287,13 +1298,13 @@ export function AdminView() {
                     value={annMessage}
                     onChange={(e) => setAnnMessage(e.target.value)}
                     placeholder="Share price reductions, fast-running services, or temporary delivery notices."
-                    className="w-full p-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    className={`${INPUT_DARK} p-3.5 text-sm`}
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={annSubmitting}
-                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 shadow-xs transition-all"
+                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-600/25 transition-all"
                 >
                   <Plus className="w-4 h-4" aria-hidden="true" />
                   <span>{annSubmitting ? 'Publishing...' : 'Publish Update'}</span>
@@ -1304,22 +1315,22 @@ export function AdminView() {
 
           {/* Active Announcements List */}
           <ScrollReveal delayMs={60} className="lg:col-span-7">
-            <section className={`${CARD_SURFACE} overflow-hidden divide-y divide-slate-200/80`}>
-              <div className="p-5 border-b border-slate-200/80">
-                <h2 className="text-base font-bold text-slate-950 font-[family-name:var(--font-display)]">
+            <section className={`${CARD_SURFACE} overflow-hidden divide-y divide-white/[0.07]`}>
+              <div className="p-5 border-b border-white/10">
+                <h2 className="text-base font-bold text-white font-[family-name:var(--font-display)]">
                   Active Customer Announcements
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-zinc-400 mt-0.5">
                   Shown in the customer Service Updates banner and slide-over drawer.
                 </p>
               </div>
               {(overview?.announcements ?? []).length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-500">
+                <div className="p-8 text-center text-xs text-zinc-400">
                   No active service updates published.
                 </div>
               ) : (
                 (overview?.announcements ?? []).map((ann) => (
-                  <div key={ann.id} className="p-5 flex items-start justify-between gap-4 hover:bg-slate-50/60 transition-colors">
+                  <div key={ann.id} className="p-5 flex items-start justify-between gap-4 hover:bg-white/[0.025] transition-colors">
                     <div className="space-y-1.5 min-w-0">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                         <AnnouncementCategoryLabel category={ann.category} />
@@ -1328,19 +1339,19 @@ export function AdminView() {
                             <span className="font-[family-name:var(--font-mono)]">Service #{ann.service_id}</span>
                           </MicroBadge>
                         ) : null}
-                        <span className="text-slate-400 font-[family-name:var(--font-mono)]">
+                        <span className="text-zinc-500 font-[family-name:var(--font-mono)]">
                           {new Date(ann.created_at).toLocaleDateString()}
                         </span>
                       </div>
-                      <div className="text-sm font-bold text-slate-950">{ann.title}</div>
-                      <p className="text-xs text-slate-600 leading-relaxed">{ann.message}</p>
+                      <div className="text-sm font-bold text-white">{ann.title}</div>
+                      <p className="text-xs text-zinc-400 leading-relaxed">{ann.message}</p>
                     </div>
                     <button
                       type="button"
                       disabled={annBusyId === ann.id}
                       onClick={() => void handleDeleteAnnouncement(ann.id)}
                       aria-label={`Delete ${ann.title}`}
-                      className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-slate-200 hover:bg-rose-50 hover:border-rose-200 active:scale-95 text-slate-500 hover:text-rose-700 transition-all shrink-0"
+                      className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] hover:bg-rose-500/15 hover:border-rose-500/30 active:scale-95 text-zinc-400 hover:text-rose-300 transition-all shrink-0"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

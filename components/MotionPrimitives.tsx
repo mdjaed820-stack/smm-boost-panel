@@ -5,18 +5,19 @@ import { ArrowUp, Check, Copy, SearchX } from 'lucide-react';
 import { useToast } from '@/components/ToastProvider';
 
 /**
- * Shared polished surface card class:
- * rounded-2xl, subtle layered border highlight, soft depth shadow, crisp hover lift.
+ * Shared Dark Obsidian glassmorphic surface card classes.
  */
 export const CARD_SURFACE =
-  'bg-white border border-slate-200/90 ring-1 ring-inset ring-white/80 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)]';
+  'bg-white/[0.03] backdrop-blur-md border border-white/10 rounded-2xl shadow-[0_8px_32px_-12px_rgba(0,0,0,0.65)]';
 
 export const CARD_INTERACTIVE =
-  'bg-white border border-slate-200/90 ring-1 ring-inset ring-white/80 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] hover:border-indigo-200/90 hover:shadow-[0_4px_14px_rgba(79,70,229,0.08),0_12px_28px_-12px_rgba(15,23,42,0.12)] transition-[transform,box-shadow,border-color] duration-200 ease-out';
+  'bg-white/[0.03] backdrop-blur-md border border-white/10 rounded-2xl shadow-[0_8px_32px_-12px_rgba(0,0,0,0.65)] hover:bg-white/[0.05] hover:border-indigo-400/40 hover:-translate-y-0.5 hover:shadow-[0_12px_36px_-10px_rgba(79,70,229,0.22)] transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out';
+
+export const INPUT_DARK =
+  'w-full rounded-xl border border-white/10 bg-[#09090b]/80 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500/60 transition-all';
 
 /**
  * Bidirectional GPU-only (transform + opacity) IntersectionObserver scroll-reveal.
- * Gently glides into place when scrolling down AND re-settles smoothly when scrolling back up.
  * Respects `prefers-reduced-motion`.
  */
 export function ScrollReveal({
@@ -46,7 +47,6 @@ export function ScrollReveal({
     const el = ref.current;
     if (!el) return;
 
-    // Set initial offscreen state only if actually outside viewport
     const initialRect = el.getBoundingClientRect();
     const vh = window.innerHeight || 800;
     if (initialRect.top > vh * 0.98) {
@@ -191,16 +191,18 @@ export function AnimatedCounter({
 }
 
 /**
- * Refined micro-badge for Instant, Popular, Verified, Live, Drip-Feed, Refill.
+ * Refined Dark Obsidian pill status badge.
  */
-export type MicroBadgeTone = 'instant' | 'popular' | 'verified' | 'live' | 'neutral';
+export type MicroBadgeTone = 'instant' | 'popular' | 'verified' | 'live' | 'neutral' | 'warning' | 'danger';
 
 const BADGE_STYLES: Record<MicroBadgeTone, string> = {
-  instant: 'bg-indigo-50 text-indigo-700 ring-indigo-200/80',
-  popular: 'bg-violet-50 text-violet-700 ring-violet-200/80',
-  verified: 'bg-emerald-50 text-emerald-700 ring-emerald-200/80',
-  live: 'bg-emerald-50 text-emerald-800 ring-emerald-200/90',
-  neutral: 'bg-slate-100 text-slate-700 ring-slate-200/80',
+  instant: 'bg-indigo-500/15 text-indigo-300 ring-indigo-500/30',
+  popular: 'bg-violet-500/15 text-violet-300 ring-violet-500/30',
+  verified: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30',
+  live: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30',
+  warning: 'bg-amber-500/15 text-amber-300 ring-amber-500/30',
+  danger: 'bg-rose-500/15 text-rose-300 ring-rose-500/30',
+  neutral: 'bg-white/[0.06] text-zinc-300 ring-white/15',
 };
 
 export function MicroBadge({
@@ -214,7 +216,7 @@ export function MicroBadge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-tight ring-1 ring-inset whitespace-nowrap shrink-0 ${BADGE_STYLES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-tight ring-1 ring-inset whitespace-nowrap shrink-0 ${BADGE_STYLES[tone]} ${className}`}
     >
       {children}
     </span>
@@ -234,14 +236,14 @@ export function LivePulseDot({
   className?: string;
 }) {
   const pingClass = tone === 'emerald' ? 'bg-emerald-400' : 'bg-indigo-400';
-  const dotClass = tone === 'emerald' ? 'bg-emerald-500' : 'bg-indigo-600';
-  const textClass = tone === 'emerald' ? 'text-emerald-700' : 'text-indigo-700';
+  const dotClass = tone === 'emerald' ? 'bg-emerald-400' : 'bg-indigo-400';
+  const textClass = tone === 'emerald' ? 'text-emerald-300' : 'text-indigo-300';
 
   return (
     <span className={`inline-flex items-center gap-1.5 whitespace-nowrap ${className}`}>
       <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
         <span
-          className={`motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full opacity-70 ${pingClass}`}
+          className={`motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${pingClass}`}
         />
         <span className={`relative inline-flex rounded-full h-2 w-2 ${dotClass}`} />
       </span>
@@ -290,10 +292,10 @@ export function CopyButton({
         onClick={(e) => void handleCopy(e)}
         aria-label={ariaLabel || `Copy ${value}`}
         title={copied ? 'Copied' : 'Copy'}
-        className={`inline-flex items-center justify-center w-6 h-6 rounded-md text-slate-400 hover:text-indigo-700 hover:bg-indigo-50 active:scale-95 transition-all shrink-0 ${className}`}
+        className={`inline-flex items-center justify-center w-6 h-6 rounded-md text-zinc-500 hover:text-indigo-300 hover:bg-indigo-500/15 active:scale-95 transition-all shrink-0 ${className}`}
       >
         {copied ? (
-          <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+          <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
         ) : (
           <Copy className="w-3 h-3" aria-hidden="true" />
         )}
@@ -306,12 +308,12 @@ export function CopyButton({
       type="button"
       onClick={(e) => void handleCopy(e)}
       aria-label={ariaLabel || buttonText || 'Copy'}
-      className={`min-h-[36px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 ${className}`}
+      className={`min-h-[36px] px-3 py-1.5 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] hover:border-white/20 active:scale-[0.98] text-xs font-semibold text-zinc-200 inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 ${className}`}
     >
       {copied ? (
-        <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+        <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
       ) : (
-        <Copy className="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden="true" />
+        <Copy className="w-3.5 h-3.5 text-zinc-400 shrink-0" aria-hidden="true" />
       )}
       <span>{copied ? 'Copied' : buttonText || 'Copy'}</span>
     </button>
@@ -333,7 +335,7 @@ export function HighlightText({ text, query }: { text: string; query: string }) 
         part.toLowerCase() === q.toLowerCase() ? (
           <mark
             key={idx}
-            className="bg-indigo-100 text-indigo-950 rounded px-0.5 font-semibold"
+            className="bg-indigo-500/30 text-indigo-100 rounded px-0.5 font-semibold"
           >
             {part}
           </mark>
@@ -347,7 +349,6 @@ export function HighlightText({ text, query }: { text: string; query: string }) 
 
 /**
  * Floating Scroll-to-Top button with circular SVG scroll progress ring.
- * GPU-only opacity & transform transitions, passive scroll listener.
  */
 export function ScrollToTopRing() {
   const [visible, setVisible] = useState(false);
@@ -398,7 +399,7 @@ export function ScrollToTopRing() {
         pointerEvents: visible ? 'auto' : 'none',
         transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease-out',
       }}
-      className="fixed bottom-5 right-5 z-40 w-12 h-12 rounded-full bg-white/95 backdrop-blur-md shadow-lg shadow-indigo-950/10 border border-slate-200/90 hover:border-indigo-300 active:scale-95 flex items-center justify-center text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+      className="fixed bottom-5 right-5 z-40 w-12 h-12 rounded-full bg-[#0f111a]/90 backdrop-blur-xl shadow-2xl shadow-black/60 border border-white/10 hover:border-indigo-400/50 active:scale-95 flex items-center justify-center text-indigo-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
     >
       <svg
         className="absolute inset-0 w-full h-full -rotate-90"
@@ -412,7 +413,7 @@ export function ScrollToTopRing() {
           fill="none"
           stroke="currentColor"
           strokeWidth="2.5"
-          className="text-slate-100"
+          className="text-white/10"
         />
         <circle
           cx="22"
@@ -424,7 +425,7 @@ export function ScrollToTopRing() {
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
-          className="text-indigo-600"
+          className="text-indigo-400"
         />
       </svg>
       <ArrowUp className="w-4 h-4 relative z-10" aria-hidden="true" />
@@ -448,20 +449,18 @@ export function EmptyStateCard({
 }) {
   return (
     <div className="p-10 sm:p-12 text-center flex flex-col items-center justify-center space-y-3">
-      <div className="relative w-14 h-14 rounded-2xl bg-indigo-50/90 ring-1 ring-inset ring-indigo-100 flex items-center justify-center text-indigo-600 shadow-xs">
+      <div className="relative w-14 h-14 rounded-2xl bg-indigo-500/15 ring-1 ring-inset ring-indigo-500/30 flex items-center justify-center text-indigo-300">
         <SearchX className="w-6 h-6" aria-hidden="true" />
       </div>
       <div className="space-y-1 max-w-sm">
-        <p className="text-sm font-bold text-slate-950 font-[family-name:var(--font-display)]">
-          {title}
-        </p>
-        <p className="text-xs text-slate-500 leading-relaxed">{description}</p>
+        <p className="text-sm font-bold text-white">{title}</p>
+        <p className="text-xs text-zinc-400 leading-relaxed">{description}</p>
       </div>
       {actionLabel && onAction ? (
         <button
           type="button"
           onClick={onAction}
-          className="mt-1 min-h-[38px] px-4 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 active:scale-[0.98] text-indigo-700 text-xs font-semibold transition-all"
+          className="mt-1 min-h-[38px] px-4 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-[0.98] text-indigo-200 text-xs font-semibold transition-all"
         >
           {actionLabel}
         </button>

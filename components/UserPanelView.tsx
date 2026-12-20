@@ -34,6 +34,7 @@ import {
   CARD_SURFACE,
   CopyButton,
   HighlightText,
+  INPUT_DARK,
   LivePulseDot,
   MicroBadge,
   ScrollReveal,
@@ -353,15 +354,16 @@ export function UserPanelView() {
 
   if (loading && !data) {
     return (
-      <div className="space-y-6 animate-pulse">
+      <div className="space-y-6">
+        <div className="h-36 bg-white/[0.03] border border-white/10 rounded-2xl animate-pulse" />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 bg-white border border-slate-200 rounded-2xl" />
+            <div key={i} className="h-28 bg-white/[0.03] border border-white/10 rounded-2xl animate-pulse" />
           ))}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 h-[480px] bg-white border border-slate-200 rounded-2xl" />
-          <div className="lg:col-span-5 h-[480px] bg-white border border-slate-200 rounded-2xl" />
+          <div className="lg:col-span-7 h-[480px] bg-white/[0.03] border border-white/10 rounded-2xl animate-pulse" />
+          <div className="lg:col-span-5 h-[480px] bg-white/[0.03] border border-white/10 rounded-2xl animate-pulse" />
         </div>
       </div>
     );
@@ -370,11 +372,11 @@ export function UserPanelView() {
   if (error && !data) {
     return (
       <div className={`${CARD_SURFACE} p-6 text-center space-y-3`}>
-        <p className="text-sm font-medium text-rose-700">{error}</p>
+        <p className="text-sm font-medium text-rose-300">{error}</p>
         <button
           type="button"
           onClick={() => void refresh()}
-          className="min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 active:scale-[0.98] transition-all"
+          className="min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500 active:scale-[0.98] transition-all"
         >
           Retry Loading Catalog
         </button>
@@ -402,10 +404,10 @@ export function UserPanelView() {
                 </MicroBadge>
                 <LivePulseDot label="Automated Fulfillment Live" className="ml-0.5" />
               </div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-950 font-[family-name:var(--font-display)] text-balance">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white font-[family-name:var(--font-display)] text-balance">
                 Create New Boost Order
               </h1>
-              <p className="text-sm text-slate-600 max-w-2xl">
+              <p className="text-sm text-zinc-400 max-w-2xl">
                 Launch single, Drip-Feed, or bulk mass orders with automatic reseller tier discounts and live start-count tracking.
               </p>
             </div>
@@ -417,14 +419,14 @@ export function UserPanelView() {
                   showToast('Catalog and wallet synced', 'info');
                 }}
                 aria-label="Refresh wallet and catalog"
-                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all"
+                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] hover:border-white/20 active:scale-[0.98] text-zinc-200 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all"
               >
                 <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Sync</span>
               </button>
               <Link
                 href="/services"
-                className="min-h-[40px] px-4 py-2 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/80 active:scale-[0.98] text-indigo-800 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all"
+                className="min-h-[40px] px-4 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-[0.98] text-indigo-200 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all"
               >
                 <span>Browse Services</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -433,32 +435,32 @@ export function UserPanelView() {
           </div>
 
           {/* Compact VIP Tier Progress Strip */}
-          <div className="mt-5 pt-4 border-t border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600 min-w-0">
-              <span className="font-semibold text-slate-900 inline-flex items-center gap-1">
-                <Crown className="w-3.5 h-3.5 text-indigo-600" aria-hidden="true" />
+          <div className="mt-5 pt-4 border-t border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-zinc-400 min-w-0">
+              <span className="font-semibold text-zinc-200 inline-flex items-center gap-1">
+                <Crown className="w-3.5 h-3.5 text-indigo-400" aria-hidden="true" />
                 <span>Tier Pricing:</span>
               </span>
-              <span className={tierInfo.tier === 'Member' ? 'font-bold text-indigo-700' : ''}>
+              <span className={tierInfo.tier === 'Member' ? 'font-bold text-indigo-300' : ''}>
                 Member (0%)
               </span>
-              <span className="text-slate-300" aria-hidden="true">·</span>
-              <span className={tierInfo.tier === 'Reseller' ? 'font-bold text-indigo-700' : ''}>
+              <span className="text-zinc-600" aria-hidden="true">·</span>
+              <span className={tierInfo.tier === 'Reseller' ? 'font-bold text-indigo-300' : ''}>
                 Reseller $50+ (5% Off)
               </span>
-              <span className="text-slate-300" aria-hidden="true">·</span>
-              <span className={tierInfo.tier === 'VIP' ? 'font-bold text-indigo-700' : ''}>
+              <span className="text-zinc-600" aria-hidden="true">·</span>
+              <span className={tierInfo.tier === 'VIP' ? 'font-bold text-indigo-300' : ''}>
                 VIP $250+ (10% Off)
               </span>
             </div>
             <div className="flex items-center gap-3 shrink-0 w-full md:w-72">
-              <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden ring-1 ring-inset ring-slate-200/60">
+              <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden ring-1 ring-inset ring-white/5">
                 <div
-                  className="h-full bg-gradient-to-r from-indigo-600 to-violet-600 rounded-full transition-all duration-500"
+                  className="h-full bg-gradient-to-r from-indigo-500 to-violet-400 rounded-full transition-all duration-500"
                   style={{ width: `${tierInfo.progressPercent}%` }}
                 />
               </div>
-              <span className="text-[11px] font-semibold text-slate-700 font-[family-name:var(--font-mono)] tabular-nums whitespace-nowrap">
+              <span className="text-[11px] font-semibold text-zinc-300 font-[family-name:var(--font-mono)] tabular-nums whitespace-nowrap">
                 {tierInfo.nextTier
                   ? `${formatUsd(tierInfo.remainingToNextUsd, 2)} to ${tierInfo.nextTier}`
                   : 'Max VIP Unlocked'}
@@ -473,14 +475,14 @@ export function UserPanelView() {
         <ScrollReveal delayMs={0}>
           <div className={`${CARD_INTERACTIVE} p-4 sm:p-5 h-full flex flex-col justify-between`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-500">Wallet Balance</span>
+              <span className="text-xs font-medium text-zinc-400">Wallet Balance</span>
               <MicroBadge tone="live">Live</MicroBadge>
             </div>
             <div className="mt-2.5">
-              <div className="text-xl sm:text-2xl font-bold text-slate-950 font-[family-name:var(--font-mono)]">
+              <div className="text-xl sm:text-2xl font-bold text-white font-[family-name:var(--font-mono)]">
                 <AnimatedCounter value={balanceUsd} format={(v) => formatUsd(v, 2)} />
               </div>
-              <div className="text-xs text-slate-500 font-[family-name:var(--font-mono)] tabular-nums mt-0.5">
+              <div className="text-xs text-zinc-400 font-[family-name:var(--font-mono)] tabular-nums mt-0.5">
                 {formatBdt(convertUsdToBdt(balanceUsd, exchangeRate))} eq.
               </div>
             </div>
@@ -490,14 +492,14 @@ export function UserPanelView() {
         <ScrollReveal delayMs={45}>
           <div className={`${CARD_INTERACTIVE} p-4 sm:p-5 h-full flex flex-col justify-between`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-500">Active Orders</span>
+              <span className="text-xs font-medium text-zinc-400">Active Orders</span>
               <LivePulseDot tone="indigo" />
             </div>
             <div className="mt-2.5">
-              <div className="text-xl sm:text-2xl font-bold text-indigo-700 font-[family-name:var(--font-mono)]">
+              <div className="text-xl sm:text-2xl font-bold text-indigo-300 font-[family-name:var(--font-mono)]">
                 <AnimatedCounter value={activeOrdersCount} format={(v) => String(Math.round(v))} />
               </div>
-              <div className="text-xs text-slate-500 mt-0.5">Pending or In Progress</div>
+              <div className="text-xs text-zinc-400 mt-0.5">Pending or In Progress</div>
             </div>
           </div>
         </ScrollReveal>
@@ -505,14 +507,14 @@ export function UserPanelView() {
         <ScrollReveal delayMs={90}>
           <div className={`${CARD_INTERACTIVE} p-4 sm:p-5 h-full flex flex-col justify-between`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-500">Lifetime Spend</span>
+              <span className="text-xs font-medium text-zinc-400">Lifetime Spend</span>
               <MicroBadge tone="neutral">{(data?.recentOrders ?? []).length} orders</MicroBadge>
             </div>
             <div className="mt-2.5">
-              <div className="text-xl sm:text-2xl font-bold text-slate-950 font-[family-name:var(--font-mono)]">
+              <div className="text-xl sm:text-2xl font-bold text-white font-[family-name:var(--font-mono)]">
                 <AnimatedCounter value={totalSpentUsd} format={(v) => formatUsd(v, 2)} />
               </div>
-              <div className="text-xs text-slate-500 mt-0.5">Counts toward VIP tier</div>
+              <div className="text-xs text-zinc-400 mt-0.5">Counts toward VIP tier</div>
             </div>
           </div>
         </ScrollReveal>
@@ -520,17 +522,17 @@ export function UserPanelView() {
         <ScrollReveal delayMs={135}>
           <div className={`${CARD_INTERACTIVE} p-4 sm:p-5 h-full flex flex-col justify-between`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-500">Account Tier</span>
+              <span className="text-xs font-medium text-zinc-400">Account Tier</span>
               <MicroBadge tone={discountPercent > 0 ? 'verified' : 'neutral'}>
                 {discountPercent > 0 ? `-${discountPercent}% Off` : 'Standard'}
               </MicroBadge>
             </div>
             <div className="mt-2.5">
-              <div className="text-xl sm:text-2xl font-bold text-indigo-700 font-[family-name:var(--font-display)] flex items-center gap-1.5">
+              <div className="text-xl sm:text-2xl font-bold text-indigo-300 font-[family-name:var(--font-display)] flex items-center gap-1.5">
                 <Crown className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <span>{tierInfo.tier}</span>
               </div>
-              <div className="text-xs font-medium text-emerald-700 mt-0.5">
+              <div className="text-xs font-medium text-emerald-400 mt-0.5">
                 {discountPercent > 0
                   ? 'Auto-applied on every order'
                   : 'Spend $50+ for 5% off'}
@@ -545,12 +547,12 @@ export function UserPanelView() {
         {/* LEFT (7 cols): SINGLE & MASS ORDER COMPOSER */}
         <ScrollReveal className="lg:col-span-7 min-w-0" delayMs={30}>
           <section className={`${CARD_SURFACE} p-5 sm:p-6`}>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200/80">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-white/10">
               <div>
-                <h2 className="text-base font-bold text-slate-950 font-[family-name:var(--font-display)]">
+                <h2 className="text-base font-bold text-white font-[family-name:var(--font-display)]">
                   Order Configuration
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-zinc-400 mt-0.5">
                   {mode === 'single'
                     ? 'Select a service below. Pricing includes your active tier discount.'
                     : 'Submit up to 50 orders in one paste with live cost verification.'}
@@ -559,7 +561,7 @@ export function UserPanelView() {
 
               {/* Single Order | Mass Order Segmented Switch */}
               <div
-                className="inline-flex items-center p-1 bg-slate-100 rounded-xl self-start sm:self-center shrink-0"
+                className="inline-flex items-center p-1 bg-[#09090b]/90 border border-white/10 rounded-xl self-start sm:self-center shrink-0"
                 role="tablist"
                 aria-label="Order entry mode"
               >
@@ -570,8 +572,8 @@ export function UserPanelView() {
                   onClick={() => setMode('single')}
                   className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-all active:scale-[0.98] whitespace-nowrap ${
                     mode === 'single'
-                      ? 'bg-white text-slate-950 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-950'
+                      ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
+                      : 'text-zinc-400 hover:text-white'
                   }`}
                 >
                   Single Order
@@ -583,8 +585,8 @@ export function UserPanelView() {
                   onClick={() => setMode('mass')}
                   className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-all active:scale-[0.98] whitespace-nowrap inline-flex items-center gap-1.5 ${
                     mode === 'mass'
-                      ? 'bg-white text-slate-950 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-950'
+                      ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
+                      : 'text-zinc-400 hover:text-white'
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5" aria-hidden="true" />
@@ -598,7 +600,7 @@ export function UserPanelView() {
                 {/* Quick Search / Filter Jump */}
                 <div className="relative mb-4">
                   <Search
-                    className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+                    className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"
                     aria-hidden="true"
                   />
                   <input
@@ -607,12 +609,12 @@ export function UserPanelView() {
                     onChange={(e) => setQuickJump(e.target.value)}
                     placeholder="Quick jump by service ID or keyword (e.g. 101, TikTok, Reels)..."
                     aria-label="Quick search services"
-                    className="w-full min-h-[42px] pl-10 pr-3.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs text-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 transition-colors"
+                    className={`${INPUT_DARK} min-h-[42px] pl-10 pr-3.5 text-xs`}
                   />
                   {quickJump.trim().length > 0 && (
-                    <div className="mt-1.5 rounded-2xl border border-slate-200 bg-white shadow-lg overflow-hidden divide-y divide-slate-100">
+                    <div className="mt-1.5 rounded-2xl border border-white/10 bg-[#0f111a]/95 backdrop-blur-xl shadow-2xl shadow-black/60 overflow-hidden divide-y divide-white/[0.06]">
                       {quickJumpMatches.length === 0 ? (
-                        <div className="p-3 text-xs text-slate-500 text-center">
+                        <div className="p-3 text-xs text-zinc-400 text-center">
                           No services matched &ldquo;{quickJump}&rdquo;
                         </div>
                       ) : (
@@ -621,21 +623,21 @@ export function UserPanelView() {
                             key={match.id}
                             type="button"
                             onClick={() => handleQuickJumpSelect(match.id)}
-                            className="w-full px-3.5 py-2.5 text-left hover:bg-indigo-50/70 active:bg-indigo-50 flex items-center justify-between gap-3 transition-colors"
+                            className="w-full px-3.5 py-2.5 text-left hover:bg-indigo-500/10 active:bg-indigo-500/15 flex items-center justify-between gap-3 transition-colors"
                           >
                             <div className="min-w-0">
-                              <div className="text-xs font-semibold text-slate-950 truncate">
-                                <span className="font-[family-name:var(--font-mono)] text-indigo-700 mr-1.5">
+                              <div className="text-xs font-semibold text-white truncate">
+                                <span className="font-[family-name:var(--font-mono)] text-indigo-300 mr-1.5">
                                   #<HighlightText text={String(match.id)} query={quickJump} />
                                 </span>
                                 <HighlightText text={match.name} query={quickJump} />
                               </div>
-                              <div className="text-[11px] text-slate-500">
+                              <div className="text-[11px] text-zinc-400">
                                 <HighlightText text={match.platform || ''} query={quickJump} /> · Min{' '}
                                 {match.min_qty.toLocaleString()}
                               </div>
                             </div>
-                            <span className="text-xs font-bold text-slate-950 font-[family-name:var(--font-mono)] tabular-nums shrink-0">
+                            <span className="text-xs font-bold text-indigo-200 font-[family-name:var(--font-mono)] tabular-nums shrink-0">
                               {formatUsd(match.rate_per_1000, 2)}/1K
                             </span>
                           </button>
@@ -656,10 +658,10 @@ export function UserPanelView() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => handlePlatformChange(platform)}
-                        className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-all active:scale-[0.98] whitespace-nowrap ${
+                        className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-all active:scale-[0.98] whitespace-nowrap border ${
                           active
-                            ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20'
-                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80 hover:text-slate-950'
+                            ? 'bg-indigo-600 border-indigo-500 text-white shadow-md shadow-indigo-600/25'
+                            : 'bg-white/[0.03] border-white/10 text-zinc-300 hover:bg-white/[0.07] hover:text-white'
                         }`}
                       >
                         {platform}
@@ -671,14 +673,14 @@ export function UserPanelView() {
                 <form onSubmit={handleOrderSubmit} className="space-y-4">
                   {/* Category Dropdown */}
                   <div>
-                    <label htmlFor="order-category" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    <label htmlFor="order-category" className="block text-xs font-semibold text-zinc-300 mb-1.5">
                       Category
                     </label>
                     <select
                       id="order-category"
                       value={effectiveCategoryId}
                       onChange={(e) => handleCategoryChange(e.target.value)}
-                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                      className={`${INPUT_DARK} min-h-[44px] px-3.5 text-sm`}
                     >
                       {categories.map((cat) => (
                         <option key={cat.id} value={cat.id}>
@@ -690,14 +692,14 @@ export function UserPanelView() {
 
                   {/* Service Selector */}
                   <div>
-                    <label htmlFor="order-service" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    <label htmlFor="order-service" className="block text-xs font-semibold text-zinc-300 mb-1.5">
                       Service
                     </label>
                     <select
                       id="order-service"
                       value={activeService?.id ?? ''}
                       onChange={(e) => handleServiceChange(Number(e.target.value))}
-                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                      className={`${INPUT_DARK} min-h-[44px] px-3.5 text-sm`}
                     >
                       {categoryServices.map((svc) => (
                         <option key={svc.id} value={svc.id}>
@@ -710,7 +712,7 @@ export function UserPanelView() {
 
                   {/* Target Link */}
                   <div>
-                    <label htmlFor="order-link" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    <label htmlFor="order-link" className="block text-xs font-semibold text-zinc-300 mb-1.5">
                       Target Link or Username
                     </label>
                     <input
@@ -720,18 +722,18 @@ export function UserPanelView() {
                       value={link}
                       onChange={(e) => setLink(e.target.value)}
                       placeholder="https://instagram.com/yourhandle or @yourhandle"
-                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                      className={`${INPUT_DARK} min-h-[44px] px-3.5 text-sm`}
                     />
                   </div>
 
                   {/* Quantity + Presets */}
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                      <label htmlFor="order-quantity" className="text-xs font-semibold text-slate-700">
+                      <label htmlFor="order-quantity" className="text-xs font-semibold text-zinc-300">
                         {effectiveDripEnabled ? 'Quantity per Run' : 'Quantity'}
                       </label>
                       {activeService && (
-                        <span className="text-xs text-slate-500 font-[family-name:var(--font-mono)] tabular-nums">
+                        <span className="text-xs text-zinc-400 font-[family-name:var(--font-mono)] tabular-nums">
                           Min {activeService.min_qty.toLocaleString()} · Max {activeService.max_qty.toLocaleString()}
                         </span>
                       )}
@@ -744,7 +746,7 @@ export function UserPanelView() {
                       max={activeService?.max_qty ?? 1000000}
                       value={quantity}
                       onChange={(e) => setQuantity(e.target.value)}
-                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-950 font-[family-name:var(--font-mono)] tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                      className={`${INPUT_DARK} min-h-[44px] px-3.5 text-sm font-[family-name:var(--font-mono)] tabular-nums`}
                     />
                     <div className="grid grid-cols-4 gap-1.5 mt-2">
                       {QTY_PRESETS.map((preset) => (
@@ -754,8 +756,8 @@ export function UserPanelView() {
                           onClick={() => setQuantity(String(preset))}
                           className={`min-h-[36px] text-xs font-semibold rounded-xl border transition-all active:scale-[0.98] font-[family-name:var(--font-mono)] tabular-nums ${
                             qtyNumber === preset
-                              ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                              : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                              ? 'border-indigo-500/60 bg-indigo-500/20 text-indigo-200'
+                              : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:bg-white/[0.07] hover:text-zinc-200'
                           }`}
                         >
                           {preset.toLocaleString()}
@@ -766,15 +768,15 @@ export function UserPanelView() {
 
                   {/* Drip-Feed Toggle & Runs × Interval */}
                   {dripSupported && (
-                    <div className="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/75 space-y-3.5">
+                    <div className="p-4 rounded-2xl border border-white/10 bg-white/[0.02] space-y-3.5">
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-8 h-8 rounded-xl bg-indigo-100/80 text-indigo-700 flex items-center justify-center shrink-0">
+                          <span className="w-8 h-8 rounded-xl bg-indigo-500/15 ring-1 ring-inset ring-indigo-500/30 text-indigo-300 flex items-center justify-center shrink-0">
                             <Repeat className="w-4 h-4" aria-hidden="true" />
                           </span>
                           <div className="min-w-0">
-                            <div className="text-xs font-bold text-slate-900">Drip-Feed Delivery</div>
-                            <div className="text-[11px] text-slate-500">
+                            <div className="text-xs font-bold text-white">Drip-Feed Delivery</div>
+                            <div className="text-[11px] text-zinc-400">
                               Gradually deliver across timed runs for organic growth.
                             </div>
                           </div>
@@ -785,12 +787,12 @@ export function UserPanelView() {
                           aria-checked={dripFeed}
                           aria-label="Enable Drip-Feed delivery"
                           onClick={() => setDripFeed((prev) => !prev)}
-                          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${
-                            dripFeed ? 'bg-indigo-600' : 'bg-slate-300'
+                          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                            dripFeed ? 'bg-indigo-600' : 'bg-white/15'
                           }`}
                         >
                           <span
-                            className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
+                            className={`inline-block h-4 w-4 transform rounded-full bg-zinc-100 shadow-xs transition-transform ${
                               dripFeed ? 'translate-x-6' : 'translate-x-1'
                             }`}
                           />
@@ -798,10 +800,10 @@ export function UserPanelView() {
                       </div>
 
                       {dripFeed && (
-                        <div className="pt-3 border-t border-slate-200 space-y-3">
+                        <div className="pt-3 border-t border-white/10 space-y-3">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <label htmlFor="drip-runs" className="block text-xs font-semibold text-slate-700 mb-1">
+                              <label htmlFor="drip-runs" className="block text-xs font-semibold text-zinc-300 mb-1">
                                 Runs (2 – 100)
                               </label>
                               <input
@@ -811,11 +813,11 @@ export function UserPanelView() {
                                 max={100}
                                 value={dripRuns}
                                 onChange={(e) => setDripRuns(e.target.value)}
-                                className="w-full min-h-[40px] px-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-950 font-[family-name:var(--font-mono)] tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                                className={`${INPUT_DARK} min-h-[40px] px-3 text-sm font-[family-name:var(--font-mono)] tabular-nums`}
                               />
                             </div>
                             <div>
-                              <label htmlFor="drip-interval" className="block text-xs font-semibold text-slate-700 mb-1">
+                              <label htmlFor="drip-interval" className="block text-xs font-semibold text-zinc-300 mb-1">
                                 Interval (Minutes)
                               </label>
                               <input
@@ -825,11 +827,11 @@ export function UserPanelView() {
                                 max={1440}
                                 value={dripInterval}
                                 onChange={(e) => setDripInterval(e.target.value)}
-                                className="w-full min-h-[40px] px-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-950 font-[family-name:var(--font-mono)] tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                                className={`${INPUT_DARK} min-h-[40px] px-3 text-sm font-[family-name:var(--font-mono)] tabular-nums`}
                               />
                             </div>
                           </div>
-                          <div className="text-xs text-indigo-800 font-semibold font-[family-name:var(--font-mono)] tabular-nums">
+                          <div className="text-xs text-indigo-300 font-semibold font-[family-name:var(--font-mono)] tabular-nums">
                             Total Quantity: {effectiveTotalQty.toLocaleString()} ({qtyNumber.toLocaleString()} × {runsNumber} runs every {intervalNumber}m)
                           </div>
                         </div>
@@ -838,13 +840,13 @@ export function UserPanelView() {
                   )}
 
                   {qtyValidationError && (
-                    <p className="text-xs text-rose-700 font-medium">{qtyValidationError}</p>
+                    <p className="text-xs text-rose-300 font-medium">{qtyValidationError}</p>
                   )}
 
                   {/* Live Charge Summary Row */}
-                  <div className="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
+                  <div className="p-4 rounded-2xl bg-[#09090b]/70 border border-white/10 flex flex-wrap items-center justify-between gap-4">
                     <div className="space-y-0.5">
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
                         <span>Total Charge</span>
                         {discountPercent > 0 && singlePricing.discountUsd > 0 && (
                           <MicroBadge tone="verified">
@@ -853,24 +855,24 @@ export function UserPanelView() {
                         )}
                       </div>
                       <div className="flex flex-wrap items-baseline gap-2">
-                        <span className="text-2xl font-bold text-slate-950 font-[family-name:var(--font-mono)] tabular-nums">
+                        <span className="text-2xl font-bold text-white font-[family-name:var(--font-mono)] tabular-nums">
                           {formatUsd(orderChargeUsd, 4)}
                         </span>
                         {discountPercent > 0 && singlePricing.discountUsd > 0 && (
-                          <span className="text-xs text-slate-400 line-through font-[family-name:var(--font-mono)] tabular-nums">
+                          <span className="text-xs text-zinc-500 line-through font-[family-name:var(--font-mono)] tabular-nums">
                             {formatUsd(singlePricing.baseChargeUsd, 4)}
                           </span>
                         )}
-                        <span className="text-xs text-slate-500 font-[family-name:var(--font-mono)] tabular-nums">
+                        <span className="text-xs text-zinc-400 font-[family-name:var(--font-mono)] tabular-nums">
                           ({formatBdt(orderChargeBdt)})
                         </span>
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-xs text-slate-500">After Order</div>
+                      <div className="text-xs text-zinc-400">After Order</div>
                       <div
                         className={`text-sm font-bold font-[family-name:var(--font-mono)] tabular-nums mt-0.5 ${
-                          insufficientFunds ? 'text-rose-700' : 'text-emerald-700'
+                          insufficientFunds ? 'text-rose-400' : 'text-emerald-400'
                         }`}
                       >
                         {insufficientFunds
@@ -885,8 +887,8 @@ export function UserPanelView() {
                       role="status"
                       className={`p-3.5 rounded-xl text-xs font-medium border ${
                         orderNotice.type === 'success'
-                          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                          : 'bg-rose-50 border-rose-200 text-rose-800'
+                          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+                          : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
                       }`}
                     >
                       {orderNotice.text}
@@ -897,7 +899,7 @@ export function UserPanelView() {
                     <button
                       type="submit"
                       disabled={submitting || Boolean(qtyValidationError) || insufficientFunds}
-                      className="flex-1 min-h-[48px] px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-50 text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                      className="flex-1 min-h-[48px] px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] disabled:opacity-50 text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                     >
                       {submitting
                         ? 'Placing Order...'
@@ -906,7 +908,7 @@ export function UserPanelView() {
                     {insufficientFunds && (
                       <Link
                         href="/add-funds"
-                        className="min-h-[48px] px-4 py-3 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 active:scale-[0.98] text-indigo-800 text-sm font-semibold whitespace-nowrap flex items-center justify-center transition-all"
+                        className="min-h-[48px] px-4 py-3 rounded-xl border border-indigo-500/30 bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-[0.98] text-indigo-200 text-sm font-semibold whitespace-nowrap flex items-center justify-center transition-all"
                       >
                         Add Funds
                       </Link>
@@ -918,14 +920,14 @@ export function UserPanelView() {
               /* MASS ORDER TAB */
               <form onSubmit={handleMassOrderSubmit} className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label htmlFor="mass-order-input" className="text-xs font-semibold text-slate-700">
-                    One Order Per Line (<span className="font-[family-name:var(--font-mono)]">service_id | link | quantity</span>)
+                  <label htmlFor="mass-order-input" className="text-xs font-semibold text-zinc-300">
+                    One Order Per Line (<span className="font-[family-name:var(--font-mono)] text-indigo-300">service_id | link | quantity</span>)
                   </label>
                   <div className="flex items-center gap-2.5">
                     <button
                       type="button"
                       onClick={handleLoadSampleMassOrder}
-                      className="text-xs font-semibold text-indigo-700 hover:text-indigo-800 hover:underline active:scale-[0.98] inline-flex items-center gap-1 transition-all"
+                      className="text-xs font-semibold text-indigo-300 hover:text-indigo-200 hover:underline active:scale-[0.98] inline-flex items-center gap-1 transition-all"
                     >
                       <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Load Sample Batch</span>
@@ -937,7 +939,7 @@ export function UserPanelView() {
                           setMassText('');
                           setMassNotice(null);
                         }}
-                        className="text-xs font-medium text-slate-500 hover:text-slate-800"
+                        className="text-xs font-medium text-zinc-400 hover:text-white"
                       >
                         Clear
                       </button>
@@ -954,34 +956,34 @@ export function UserPanelView() {
                   }}
                   rows={7}
                   placeholder={`101 | https://instagram.com/yourbrand | 1000\n102 | https://instagram.com/p/C8reelPost | 500\n201 | https://tiktok.com/@creator/video/123 | 2500`}
-                  className="w-full min-h-[180px] p-3.5 rounded-xl border border-slate-300 bg-white text-xs text-slate-950 font-[family-name:var(--font-mono)] leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                  className={`${INPUT_DARK} min-h-[180px] p-3.5 text-xs font-[family-name:var(--font-mono)] leading-relaxed`}
                 />
 
                 {/* Live Parsed Batch Preview */}
                 {massSummary.lines.length > 0 && (
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-2.5">
+                  <div className="rounded-2xl border border-white/10 bg-[#09090b]/70 p-3.5 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <div className="flex items-center gap-3">
-                        <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                        <span className="inline-flex items-center gap-1 font-semibold text-emerald-400">
                           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>{massSummary.validLines.length} valid</span>
                         </span>
                         {massSummary.errorLines.length > 0 && (
-                          <span className="inline-flex items-center gap-1 font-semibold text-rose-700">
+                          <span className="inline-flex items-center gap-1 font-semibold text-rose-400">
                             <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>{massSummary.errorLines.length} invalid</span>
                           </span>
                         )}
                       </div>
-                      <span className="text-[11px] text-slate-500 font-[family-name:var(--font-mono)] tabular-nums">
+                      <span className="text-[11px] text-zinc-400 font-[family-name:var(--font-mono)] tabular-nums">
                         {massSummary.lines.length} / 50 lines
                       </span>
                     </div>
 
                     {massSummary.errorLines.length > 0 && (
-                      <div className="space-y-1 pt-2 border-t border-slate-200">
+                      <div className="space-y-1 pt-2 border-t border-white/10">
                         {massSummary.errorLines.slice(0, 5).map((errLine) => (
-                          <div key={errLine.lineNumber} className="text-xs text-rose-700">
+                          <div key={errLine.lineNumber} className="text-xs text-rose-300">
                             <span className="font-semibold font-[family-name:var(--font-mono)]">
                               Line {errLine.lineNumber}:
                             </span>{' '}
@@ -992,21 +994,21 @@ export function UserPanelView() {
                     )}
 
                     {massSummary.validLines.length > 0 && (
-                      <div className="divide-y divide-slate-200/80 pt-1 border-t border-slate-200">
+                      <div className="divide-y divide-white/[0.06] pt-1 border-t border-white/10">
                         {massSummary.validLines.slice(0, 5).map((item) => (
                           <div
                             key={item.lineNumber}
                             className="py-1.5 flex items-center justify-between gap-3 text-xs min-w-0"
                           >
-                            <div className="min-w-0 truncate text-slate-700">
-                              <span className="font-semibold text-slate-950 font-[family-name:var(--font-mono)]">
+                            <div className="min-w-0 truncate text-zinc-300">
+                              <span className="font-semibold text-indigo-300 font-[family-name:var(--font-mono)]">
                                 #{item.serviceId}
                               </span>{' '}
                               <span className="truncate">{item.serviceName}</span>
                             </div>
-                            <div className="shrink-0 font-[family-name:var(--font-mono)] tabular-nums text-slate-800 whitespace-nowrap">
+                            <div className="shrink-0 font-[family-name:var(--font-mono)] tabular-nums text-zinc-300 whitespace-nowrap">
                               {item.quantity?.toLocaleString()} ·{' '}
-                              <strong className="text-slate-950">{formatUsd(item.chargeUsd, 4)}</strong>
+                              <strong className="text-white">{formatUsd(item.chargeUsd, 4)}</strong>
                             </div>
                           </div>
                         ))}
@@ -1016,9 +1018,9 @@ export function UserPanelView() {
                 )}
 
                 {/* Live Mass Order Total */}
-                <div className="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
+                <div className="p-4 rounded-2xl bg-[#09090b]/70 border border-white/10 flex flex-wrap items-center justify-between gap-4">
                   <div className="space-y-0.5">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
                       <span>Batch Total ({massSummary.validLines.length} orders)</span>
                       {discountPercent > 0 && massSummary.totalDiscountUsd > 0 && (
                         <MicroBadge tone="verified">
@@ -1027,24 +1029,24 @@ export function UserPanelView() {
                       )}
                     </div>
                     <div className="flex flex-wrap items-baseline gap-2">
-                      <span className="text-2xl font-bold text-slate-950 font-[family-name:var(--font-mono)] tabular-nums">
+                      <span className="text-2xl font-bold text-white font-[family-name:var(--font-mono)] tabular-nums">
                         {formatUsd(massSummary.totalChargeUsd, 4)}
                       </span>
                       {discountPercent > 0 && massSummary.totalDiscountUsd > 0 && (
-                        <span className="text-xs text-slate-400 line-through font-[family-name:var(--font-mono)] tabular-nums">
+                        <span className="text-xs text-zinc-500 line-through font-[family-name:var(--font-mono)] tabular-nums">
                           {formatUsd(massSummary.totalBaseUsd, 4)}
                         </span>
                       )}
-                      <span className="text-xs text-slate-500 font-[family-name:var(--font-mono)] tabular-nums">
+                      <span className="text-xs text-zinc-400 font-[family-name:var(--font-mono)] tabular-nums">
                         ({formatBdt(massChargeBdt)})
                       </span>
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-xs text-slate-500">After Batch</div>
+                    <div className="text-xs text-zinc-400">After Batch</div>
                     <div
                       className={`text-sm font-bold font-[family-name:var(--font-mono)] tabular-nums mt-0.5 ${
-                        massInsufficientFunds ? 'text-rose-700' : 'text-emerald-700'
+                        massInsufficientFunds ? 'text-rose-400' : 'text-emerald-400'
                       }`}
                     >
                       {massInsufficientFunds
@@ -1059,8 +1061,8 @@ export function UserPanelView() {
                     role="status"
                     className={`p-3.5 rounded-xl text-xs font-medium border ${
                       massNotice.type === 'success'
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                        : 'bg-rose-50 border-rose-200 text-rose-800'
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+                        : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
                     }`}
                   >
                     {massNotice.text}
@@ -1077,7 +1079,7 @@ export function UserPanelView() {
                       massOverLimit ||
                       massInsufficientFunds
                     }
-                    className="flex-1 min-h-[48px] px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-50 text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                    className="flex-1 min-h-[48px] px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] disabled:opacity-50 text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                   >
                     {massSubmitting
                       ? 'Submitting Batch...'
@@ -1086,7 +1088,7 @@ export function UserPanelView() {
                   {massInsufficientFunds && (
                     <Link
                       href="/add-funds"
-                      className="min-h-[48px] px-4 py-3 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 active:scale-[0.98] text-indigo-800 text-sm font-semibold whitespace-nowrap flex items-center justify-center transition-all"
+                      className="min-h-[48px] px-4 py-3 rounded-xl border border-indigo-500/30 bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-[0.98] text-indigo-200 text-sm font-semibold whitespace-nowrap flex items-center justify-center transition-all"
                     >
                       Add Funds
                     </Link>
@@ -1103,16 +1105,16 @@ export function UserPanelView() {
           {activeService && (
             <ScrollReveal delayMs={70}>
               <section className={`${CARD_SURFACE} p-5 sm:p-6 space-y-4`}>
-                <div className="pb-3.5 border-b border-slate-200/80 space-y-2">
+                <div className="pb-3.5 border-b border-white/10 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 font-[family-name:var(--font-mono)]">
-                      <span>Service #{activeService.id}</span>
+                    <div className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-400 font-[family-name:var(--font-mono)]">
+                      <span className="text-indigo-300">Service #{activeService.id}</span>
                       <CopyButton
                         value={String(activeService.id)}
                         label={`Copied Service ID #${activeService.id}`}
                         compact
                       />
-                      <span className="text-slate-300">·</span>
+                      <span className="text-zinc-600">·</span>
                       <span className="font-sans">{activeService.platform}</span>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -1130,16 +1132,16 @@ export function UserPanelView() {
                       )}
                     </div>
                   </div>
-                  <h2 className="text-sm font-bold text-slate-950 leading-snug">
+                  <h2 className="text-sm font-bold text-white leading-snug">
                     {activeService.name}
                   </h2>
                 </div>
 
-                <dl className="grid grid-cols-2 gap-4 text-xs">
-                  <div className="p-3 rounded-xl bg-slate-50/90 border border-slate-200/70">
-                    <dt className="text-slate-500">Rate per 1,000</dt>
+                <dl className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="p-3 rounded-xl bg-[#09090b]/70 border border-white/10">
+                    <dt className="text-zinc-400">Rate per 1,000</dt>
                     <dd className="mt-1 space-y-0.5">
-                      <div className="text-base font-bold text-slate-950 font-[family-name:var(--font-mono)] tabular-nums">
+                      <div className="text-base font-bold text-white font-[family-name:var(--font-mono)] tabular-nums">
                         {discountPercent > 0
                           ? formatUsd(
                               calculateDiscountedOrderCharge(activeService.rate_per_1000, 1000, discountPercent)
@@ -1149,37 +1151,37 @@ export function UserPanelView() {
                           : formatUsd(activeService.rate_per_1000, 2)}
                       </div>
                       {discountPercent > 0 && (
-                        <div className="text-[11px] text-emerald-700 font-[family-name:var(--font-mono)] tabular-nums">
+                        <div className="text-[11px] text-emerald-400 font-[family-name:var(--font-mono)] tabular-nums">
                           Std {formatUsd(activeService.rate_per_1000, 2)} · -{discountPercent}%
                         </div>
                       )}
                     </dd>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-50/90 border border-slate-200/70">
-                    <dt className="text-slate-500">Average Start</dt>
-                    <dd className="text-sm font-bold text-slate-950 mt-1">
+                  <div className="p-3 rounded-xl bg-[#09090b]/70 border border-white/10">
+                    <dt className="text-zinc-400">Average Start</dt>
+                    <dd className="text-sm font-bold text-white mt-1">
                       {activeService.avg_time}
                     </dd>
-                    <div className="text-[11px] text-indigo-700 font-medium mt-0.5">Instant queue</div>
+                    <div className="text-[11px] text-indigo-300 font-medium mt-0.5">Instant queue</div>
                   </div>
                   <div>
-                    <dt className="text-slate-500">Quantity Range</dt>
-                    <dd className="text-xs font-semibold text-slate-900 font-[family-name:var(--font-mono)] tabular-nums mt-0.5">
+                    <dt className="text-zinc-400">Quantity Range</dt>
+                    <dd className="text-xs font-semibold text-zinc-100 font-[family-name:var(--font-mono)] tabular-nums mt-0.5">
                       {activeService.min_qty.toLocaleString()} – {activeService.max_qty.toLocaleString()}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">Capabilities</dt>
-                    <dd className="text-xs font-semibold text-indigo-700 mt-0.5">
+                    <dt className="text-zinc-400">Capabilities</dt>
+                    <dd className="text-xs font-semibold text-indigo-300 mt-0.5">
                       {activeService.refill_supported ? 'Refill Supported' : 'Standard'}
                       {activeService.cancel_supported ? ' · Cancelable' : ''}
                     </dd>
                   </div>
                 </dl>
 
-                <div className="pt-3 border-t border-slate-100">
-                  <div className="text-xs font-semibold text-slate-700 mb-1">Service Notes</div>
-                  <p className="text-xs leading-relaxed text-slate-600">{activeService.description}</p>
+                <div className="pt-3 border-t border-white/10">
+                  <div className="text-xs font-semibold text-zinc-300 mb-1">Service Notes</div>
+                  <p className="text-xs leading-relaxed text-zinc-400">{activeService.description}</p>
                 </div>
               </section>
             </ScrollReveal>
@@ -1188,27 +1190,27 @@ export function UserPanelView() {
           {/* Compact Recent Orders List */}
           <ScrollReveal delayMs={110}>
             <section className={`${CARD_SURFACE} p-5 sm:p-6 space-y-3`}>
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-sm font-bold text-slate-950 font-[family-name:var(--font-display)]">
+                  <h2 className="text-sm font-bold text-white font-[family-name:var(--font-display)]">
                     Recent Orders
                   </h2>
                   <LivePulseDot />
                 </div>
-                <Link href="/orders" className="text-xs font-semibold text-indigo-700 hover:underline whitespace-nowrap">
+                <Link href="/orders" className="text-xs font-semibold text-indigo-300 hover:text-indigo-200 hover:underline whitespace-nowrap">
                   View all
                 </Link>
               </div>
               {(data?.recentOrders ?? []).length === 0 ? (
-                <p className="text-xs text-slate-500 py-4 text-center">
+                <p className="text-xs text-zinc-400 py-4 text-center">
                   No orders yet. Submit your first boost order to track progress here.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-white/[0.06]">
                   {(data?.recentOrders ?? []).slice(0, 4).map((ord) => (
                     <div key={ord.id} className="py-3 space-y-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-950 font-[family-name:var(--font-mono)] tabular-nums">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-white font-[family-name:var(--font-mono)] tabular-nums">
                           <span>#{ord.id}</span>
                           <CopyButton
                             value={String(ord.id)}
@@ -1216,19 +1218,19 @@ export function UserPanelView() {
                             compact
                           />
                           {ord.is_drip_feed === 1 && (
-                            <span className="text-[11px] font-semibold text-indigo-700">
+                            <span className="text-[11px] font-semibold text-indigo-300">
                               · Drip {ord.drip_runs}×
                             </span>
                           )}
                         </span>
                         <OrderStatusText status={ord.status} />
                       </div>
-                      <div className="text-xs font-medium text-slate-700 truncate">{ord.service_name}</div>
-                      <div className="flex items-center justify-between text-xs text-slate-500 font-[family-name:var(--font-mono)] tabular-nums">
+                      <div className="text-xs font-medium text-zinc-300 truncate">{ord.service_name}</div>
+                      <div className="flex items-center justify-between text-xs text-zinc-400 font-[family-name:var(--font-mono)] tabular-nums">
                         <span>
                           Qty {ord.quantity.toLocaleString()} · Rem {ord.remains.toLocaleString()}
                         </span>
-                        <span className="text-slate-950 font-bold">{formatUsd(ord.charge_usd, 2)}</span>
+                        <span className="text-white font-bold">{formatUsd(ord.charge_usd, 2)}</span>
                       </div>
                     </div>
                   ))}

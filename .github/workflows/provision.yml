@@ -1,0 +1,210 @@
+name: Auto Web Delivery Provision
+
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_id:
+        description: 'Unique deployment ID from Master Panel'
+        required: true
+        type: string
+      job_token:
+        description: 'One-time provisioning job token'
+        required: true
+        type: string
+      callback_url:
+        description: 'Dynamic Master Panel base URL (no trailing slash)'
+        required: true
+        type: string
+
+jobs:
+  provision:
+    name: Build, Migrate D1 & Deploy Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      DEPLOYMENT_ID: ${{ inputs.deployment_id }}
+      CALLBACK_URL: ${{ inputs.callback_url }}
+      DEPLOY_ERROR: ''
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Fetch & Mask Deploy Context
+        id: context
+        shell: bash
+        env:
+          JOB_TOKEN: ${{ inputs.job_token }}
+        run: |
+          set -euo pipefail
+          BASE_URL="${CALLBACK_URL%/}"
+          echo "BASE_CALLBACK_URL=${BASE_URL}" >> "$GITHUB_ENV"
+
+          PAYLOAD=$(jq -n --arg deployment_id "$DEPLOYMENT_ID" --arg job_token "$JOB_TOKEN" \
+            '{deployment_id: $deployment_id, job_token: $job_token}')
+
+          HTTP_RESPONSE=$(curl -sS -w "\n%{http_code}" -X POST \
+            "${BASE_URL}/api/internal/deploy-context" \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD")
+
+          HTTP_BODY=$(echo "$HTTP_RESPONSE" | sed '$d')
+          HTTP_CODE=$(echo "$HTTP_RESPONSE" | tail -n1)
+
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            ERR_MSG="Failed to fetch deploy context (HTTP ${HTTP_CODE})"
+            echo "DEPLOY_ERROR=${ERR_MSG}" >> "$GITHUB_ENV"
+            echo "::error::${ERR_MSG}"
+            exit 1
+          fi
+
+          CF_API_TOKEN=$(echo "$HTTP_BODY" | jq -r '.cf_api_token // empty')
+          CF_ACCOUNT_ID=$(echo "$HTTP_BODY" | jq -r '.cf_account_id // empty')
+          ADMIN_SETUP_TOKEN=$(echo "$HTTP_BODY" | jq -r '.admin_setup_token // empty')
+          WORKER_NAME=$(echo "$HTTP_BODY" | jq -r '.worker_name // empty')
+          CUSTOM_DOMAIN=$(echo "$HTTP_BODY" | jq -r '.custom_domain // empty')
+          D1_NAME=$(echo "$HTTP_BODY" | jq -r '.d1_database_name // .d1_name // empty')
+          D1_DATABASE_ID=$(echo "$HTTP_BODY" | jq -r '.d1_database_id // .d1_id // empty')
+          R2_PREFIX=$(echo "$HTTP_BODY" | jq -r '.r2_media_prefix // .r2_prefix // empty')
+          MASTER_R2_BUCKET=$(echo "$HTTP_BODY" | jq -r '.master_r2_bucket // empty')
+
+          if [ -z "$CF_API_TOKEN" ] || [ -z "$CF_ACCOUNT_ID" ] || [ -z "$WORKER_NAME" ]; then
+            ERR_MSG="Deploy context missing required credentials or worker_name"
+            echo "DEPLOY_ERROR=${ERR_MSG}" >> "$GITHUB_ENV"
+            echo "::error::${ERR_MSG}"
+            exit 1
+          fi
+
+          # Mask sensitive credentials before exporting to GITHUB_ENV
+          echo "::add-mask::${CF_API_TOKEN}"
+          echo "::add-mask::${CF_ACCOUNT_ID}"
+          if [ -n "$ADMIN_SETUP_TOKEN" ]; then
+            echo "::add-mask::${ADMIN_SETUP_TOKEN}"
+          fi
+
+          if [ -z "$D1_NAME" ]; then
+            D1_NAME="${WORKER_NAME}-db"
+          fi
+
+          {
+            echo "CLOUDFLARE_API_TOKEN=${CF_API_TOKEN}"
+            echo "CLOUDFLARE_ACCOUNT_ID=${CF_ACCOUNT_ID}"
+            echo "ADMIN_SETUP_TOKEN=${ADMIN_SETUP_TOKEN}"
+            echo "WORKER_NAME=${WORKER_NAME}"
+            echo "CUSTOM_DOMAIN=${CUSTOM_DOMAIN}"
+            echo "D1_NAME=${D1_NAME}"
+            echo "D1_DATABASE_ID=${D1_DATABASE_ID}"
+            echo "R2_PREFIX=${R2_PREFIX}"
+            echo "MASTER_R2_BUCKET=${MASTER_R2_BUCKET}"
+          } >> "$GITHUB_ENV"
+
+      - name: Install Dependencies & Build
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+          npm run build
+
+      - name: Provision D1 Database & Apply Migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          CURRENT_D1_ID="${D1_DATABASE_ID:-}"
+          if [ -z "$CURRENT_D1_ID" ]; then
+            echo "Creating D1 database: ${D1_NAME}"
+            CREATE_OUT=$(npx wrangler d1 create "${D1_NAME}" 2>&1 || true)
+            CURRENT_D1_ID=$(echo "$CREATE_OUT" | grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | head -n1 || true)
+            if [ -z "$CURRENT_D1_ID" ]; then
+              echo "Database may already exist; attempting lookup..."
+              LIST_JSON=$(npx wrangler d1 list --json 2>/dev/null || echo "[]")
+              CURRENT_D1_ID=$(echo "$LIST_JSON" | jq -r --arg name "$D1_NAME" '.[] | select(.name == $name) | .uuid' | head -n1 || true)
+            fi
+            if [ -z "$CURRENT_D1_ID" ]; then
+              ERR_MSG="Could not create or locate D1 database UUID for ${D1_NAME}"
+              echo "DEPLOY_ERROR=${ERR_MSG}" >> "$GITHUB_ENV"
+              echo "::error::${ERR_MSG}"
+              exit 1
+            fi
+            echo "D1_DATABASE_ID=${CURRENT_D1_ID}" >> "$GITHUB_ENV"
+          fi
+
+          # Substitute placeholders into wrangler.toml safely
+          CURRENT_D1_ID="$CURRENT_D1_ID" node -e '
+            const fs = require("fs");
+            let toml = fs.readFileSync("wrangler.template.toml", "utf8");
+            const replacements = {
+              "__WORKER_NAME__": process.env.WORKER_NAME || "",
+              "__CUSTOM_DOMAIN__": process.env.CUSTOM_DOMAIN || "",
+              "__D1_NAME__": process.env.D1_NAME || "",
+              "__D1_ID__": process.env.CURRENT_D1_ID || process.env.D1_DATABASE_ID || "",
+              "__DEPLOYMENT_ID__": process.env.DEPLOYMENT_ID || "",
+              "__R2_PREFIX__": process.env.R2_PREFIX || "",
+              "__MASTER_R2_BUCKET__": process.env.MASTER_R2_BUCKET || "",
+            };
+            for (const [key, val] of Object.entries(replacements)) {
+              toml = toml.split(key).join(val);
+            }
+            fs.writeFileSync("wrangler.toml", toml, "utf8");
+          '
+
+          npx wrangler d1 migrations apply "${D1_NAME}" --remote
+
+      - name: Deploy Cloudflare Worker
+        id: deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! npx wrangler deploy; then
+            echo "DEPLOY_ERROR=wrangler deploy failed" >> "$GITHUB_ENV"
+            exit 1
+          fi
+
+      - name: Report Deployment Completion Callback
+        if: always()
+        shell: bash
+        env:
+          JOB_TOKEN: ${{ inputs.job_token }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          set -uo pipefail
+          BASE_URL="${BASE_CALLBACK_URL:-${CALLBACK_URL%/}}"
+          if [ "$JOB_STATUS" = "success" ]; then
+            FINAL_STATUS="live"
+            FINAL_ERROR=""
+          else
+            FINAL_STATUS="failed"
+            FINAL_ERROR="${DEPLOY_ERROR:-GitHub Actions provisioning failed with status: ${JOB_STATUS}}"
+          fi
+
+          BODY=$(jq -n \
+            --arg deployment_id "${DEPLOYMENT_ID:-}" \
+            --arg job_token "${JOB_TOKEN:-}" \
+            --arg status "$FINAL_STATUS" \
+            --arg d1_database_id "${D1_DATABASE_ID:-}" \
+            --arg worker_name "${WORKER_NAME:-}" \
+            --arg error "$FINAL_ERROR" \
+            '{
+              deployment_id: $deployment_id,
+              job_token: $job_token,
+              status: $status,
+              d1_database_id: $d1_database_id,
+              worker_name: $worker_name,
+              error: $error
+            }')
+
+          curl -sS -X POST \
+            "${BASE_URL}/api/internal/deploy-complete" \
+            -H "Content-Type: application/json" \
+            -d "$BODY" || true

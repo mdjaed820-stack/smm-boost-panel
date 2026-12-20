@@ -44,6 +44,9 @@ export interface WorkerBindings {
   PAYMENT_GATEWAY_URL?: string;
   PAYMENT_GATEWAY_API_KEY?: string;
   USD_TO_BDT_RATE?: string;
+  DEPLOYMENT_ID?: string;
+  R2_MEDIA_PREFIX?: string;
+  MASTER_R2_BUCKET?: string;
   R2_PREFIX?: string;
 }
 
