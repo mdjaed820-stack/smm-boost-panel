@@ -1,0 +1,6 @@
+{
+  "name": "BoostGrid SMM Panel",
+  "description": "Fast, mobile-first Social Media Marketing boost store with bKash, Nagad, and Rocket deposits, Reseller v2 API, and Admin provider control.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
