@@ -28,7 +28,9 @@ import {
 import {
   checkTakaPulsePaymentStatus,
   createTakaPulsePayment,
-  getTakaPulseConfig,
+  normalizeBaseUrl,
+  resolveTakaPulseConfig,
+  TAKAPULSE_SETTING_KEYS,
 } from '@/worker/takapulse';
 import type {
   AnnouncementRow,
@@ -56,9 +58,9 @@ function setNoStore(c: AppContext): void {
   c.header('Cache-Control', 'no-store, no-cache, must-revalidate, private');
 }
 
-function getWalletConfig(c: AppContext) {
+async function getWalletConfig(c: AppContext) {
   const rate = Number(c.env.USD_TO_BDT_RATE || '120') || 120;
-  const gateway = getTakaPulseConfig(c.env);
+  const gateway = await resolveTakaPulseConfig(c.env);
   return {
     usdToBdtRate: rate,
     gatewayName: 'TakaPulse',
@@ -295,10 +297,12 @@ app.get('/panel/bootstrap', async (c: AppContext) => {
     c.env.DB.prepare('SELECT * FROM announcements WHERE is_active = 1 ORDER BY created_at DESC'),
   ]);
 
+  const walletConfig = await getWalletConfig(c);
+
   return c.json({
     user,
     tierInfo: getUserTierInfo(user.total_spent_usd),
-    walletConfig: getWalletConfig(c),
+    walletConfig,
     categories: (catRes.results ?? []) as CategoryRow[],
     services: (svcRes.results ?? []) as ServiceRow[],
     recentOrders: (orderRes.results ?? []) as OrderRow[],
@@ -691,8 +695,9 @@ app.get('/panel/deposits', async (c: AppContext) => {
     c.env.DB.prepare('SELECT * FROM deposits WHERE user_id = ? ORDER BY created_at DESC LIMIT 30').bind(user.id),
     c.env.DB.prepare('SELECT * FROM transactions WHERE user_id = ? ORDER BY created_at DESC LIMIT 30').bind(user.id),
   ]);
+  const walletConfig = await getWalletConfig(c);
   return c.json({
-    walletConfig: getWalletConfig(c),
+    walletConfig,
     balanceUsd: user.balance_usd,
     deposits: (depRes.results ?? []) as DepositRow[],
     transactions: (txRes.results ?? []) as TransactionRow[],
@@ -785,7 +790,12 @@ app.post('/panel/payments/create', async (c: AppContext) => {
     return c.json({ error: 'Enter a valid deposit amount between ৳50 and ৳250,000.' }, 400);
   }
 
-  const { usdToBdtRate } = getWalletConfig(c);
+  const resolvedCfg = await resolveTakaPulseConfig(c.env);
+  if (resolvedCfg.disabledByAdmin) {
+    return c.json({ error: 'TakaPulse payment gateway is currently disabled in Admin Settings.' }, 400);
+  }
+
+  const { usdToBdtRate } = await getWalletConfig(c);
   const amountBdt = Math.round(parsed.data.amountBdt);
   const amountUsd = convertBdtToUsd(amountBdt, usdToBdtRate);
   const depositId = generateId('dep');
@@ -824,7 +834,7 @@ app.post('/panel/payments/create', async (c: AppContext) => {
     preferredMethod: parsed.data.preferredMethod,
     redirectUrl: `${origin}/add-funds?invoice=${encodeURIComponent(depositId)}`,
     cancelUrl: `${origin}/add-funds?invoice=${encodeURIComponent(depositId)}&canceled=1`,
-    webhookUrl: `${origin}/api/payments/takapulse/webhook`,
+    webhookUrl: `${origin}/api/webhooks/takapulse`,
   });
 
   if (gatewayRes.ok && gatewayRes.checkoutUrl) {
@@ -917,13 +927,19 @@ app.get('/panel/payments/status/:id', async (c: AppContext) => {
   return c.json({ deposit, gatewayChecked: true });
 });
 
-app.post('/payments/takapulse/webhook', async (c: AppContext) => {
-  const cfg = getTakaPulseConfig(c.env);
+async function handleTakaPulseWebhook(c: AppContext) {
+  const cfg = await resolveTakaPulseConfig(c.env);
   if (!cfg.configured) {
     return c.json({ error: 'Payment gateway not configured.' }, 503);
   }
 
-  const incomingKey = (c.req.header('X-API-Key') || c.req.header('x-api-key') || '').trim();
+  const incomingKey = (
+    c.req.header('X-API-Key') ||
+    c.req.header('x-api-key') ||
+    c.req.header('X-Brand-Key') ||
+    c.req.header('x-brand-key') ||
+    ''
+  ).trim();
   const enc = new TextEncoder();
   if (!incomingKey || !timingSafeEqual(enc.encode(incomingKey), enc.encode(cfg.apiKey))) {
     return c.json({ error: 'Unauthorized gateway callback.' }, 401);
@@ -970,7 +986,10 @@ app.post('/payments/takapulse/webhook', async (c: AppContext) => {
   });
 
   return c.json({ ok: true, depositId: deposit.id, status: mappedStatus });
-});
+}
+
+app.post('/webhooks/takapulse', handleTakaPulseWebhook);
+app.post('/payments/takapulse/webhook', handleTakaPulseWebhook);
 
 // ============================================================================
 // 5. STANDARD SMM PANEL V2 RESELLER API (/api/v2)
@@ -1522,6 +1541,79 @@ app.post('/admin/cron-sync', async (c: AppContext) => {
 
   const summary = await syncPendingOrdersWithProviders(c.env);
   return c.json(summary);
+});
+
+const PaymentSettingsSchema = z.object({
+  takapulse_enabled: z.union([z.boolean(), z.enum(['0', '1'])]),
+  takapulse_base_url: z.string().trim().max(300).default(''),
+  takapulse_brand_key: z.string().trim().max(300).optional().default(''),
+});
+
+app.get('/admin/payment-settings', async (c: AppContext) => {
+  const admin = await requireAdmin(c);
+  if (!admin) return c.json({ error: 'Admin authorization required.' }, 401);
+
+  const cfg = await resolveTakaPulseConfig(c.env);
+  return c.json({
+    takapulse_enabled: cfg.enabled ? '1' : '0',
+    takapulse_base_url: cfg.url,
+    has_brand_key: cfg.hasBrandKey,
+  });
+});
+
+app.post('/admin/payment-settings', async (c: AppContext) => {
+  const admin = await requireAdmin(c);
+  if (!admin) return c.json({ error: 'Admin authorization required.' }, 401);
+
+  const parsed = PaymentSettingsSchema.safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) {
+    return c.json({ error: 'Invalid payment gateway settings payload.' }, 400);
+  }
+
+  const enabledStr: '1' | '0' =
+    parsed.data.takapulse_enabled === true || parsed.data.takapulse_enabled === '1' ? '1' : '0';
+  const normalizedUrl = normalizeBaseUrl(parsed.data.takapulse_base_url);
+  const newBrandKey = parsed.data.takapulse_brand_key.trim();
+
+  if (normalizedUrl.length > 0 && !isSafeExternalUrl(normalizedUrl)) {
+    return c.json({ error: 'App Base URL must be a valid public https:// or http:// URL.' }, 400);
+  }
+
+  const existingCfg = await resolveTakaPulseConfig(c.env);
+  const effectiveHasKey = Boolean(newBrandKey || existingCfg.hasBrandKey);
+
+  if (enabledStr === '1') {
+    if (!normalizedUrl) {
+      return c.json({ error: 'App Base URL is required when TakaPulse is enabled.' }, 400);
+    }
+    if (!effectiveHasKey) {
+      return c.json({ error: 'Brand Key is required when enabling TakaPulse.' }, 400);
+    }
+  }
+
+  const now = new Date().toISOString();
+  const upsertSql =
+    'INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at';
+
+  const statements = [
+    c.env.DB.prepare(upsertSql).bind(TAKAPULSE_SETTING_KEYS.enabled, enabledStr, now),
+    c.env.DB.prepare(upsertSql).bind(TAKAPULSE_SETTING_KEYS.baseUrl, normalizedUrl, now),
+  ];
+
+  if (newBrandKey.length > 0) {
+    statements.push(
+      c.env.DB.prepare(upsertSql).bind(TAKAPULSE_SETTING_KEYS.brandKey, newBrandKey, now)
+    );
+  }
+
+  await c.env.DB.batch(statements);
+
+  return c.json({
+    ok: true,
+    takapulse_enabled: enabledStr,
+    takapulse_base_url: normalizedUrl,
+    has_brand_key: effectiveHasKey,
+  });
 });
 
 export { app };

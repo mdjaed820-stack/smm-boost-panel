@@ -22,7 +22,7 @@ crons = ["*/5 * * * *"]
 DEPLOYMENT_ID = "__DEPLOYMENT_ID__"
 R2_MEDIA_PREFIX = "__R2_PREFIX__"
 MASTER_R2_BUCKET = "__MASTER_R2_BUCKET__"
-PAYMENT_GATEWAY_URL = "https://pay.takapulse.com"
+PAYMENT_GATEWAY_URL = ""
 USD_TO_BDT_RATE = "120"
 
 # Configure sensitive secrets via `wrangler secret put`:

@@ -4,7 +4,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Ban,
   Check,
+  CreditCard,
   DownloadCloud,
+  Eye,
+  EyeOff,
   Lock,
   LogOut,
   Megaphone,
@@ -12,6 +15,9 @@ import {
   RefreshCw,
   Repeat,
   RotateCcw,
+  Save,
+  Settings,
+  ShieldCheck,
   Trash2,
   X,
 } from 'lucide-react';
@@ -59,7 +65,7 @@ interface AdminOverviewData {
   servicesCount: number;
 }
 
-type AdminTab = 'orders' | 'deposits' | 'providers' | 'updates';
+type AdminTab = 'orders' | 'deposits' | 'providers' | 'updates' | 'settings';
 type OrderQueueFilter = 'all' | 'refill' | 'cancel';
 type AuthMode = 'loading' | 'first_run_claim' | 'password_login' | 'env_passcode';
 
@@ -72,7 +78,7 @@ const ANNOUNCEMENT_CATEGORIES: AnnouncementCategory[] = [
   'Notice',
 ];
 
-export function AdminView() {
+export function AdminView({ initialTab = 'orders' }: { initialTab?: AdminTab } = {}) {
   const { adminToken, setAdminToken, refresh: refreshUserPanel } = usePanel();
   const { showToast } = useToast();
 
@@ -87,7 +93,7 @@ export function AdminView() {
   // Admin workspace data state
   const [overview, setOverview] = useState<AdminOverviewData | null>(null);
   const [loading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState<AdminTab>('orders');
+  const [activeTab, setActiveTab] = useState<AdminTab>(initialTab);
   const [orderQueueFilter, setOrderQueueFilter] = useState<OrderQueueFilter>('all');
   const [banner, setBanner] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [cronBusy, setCronBusy] = useState(false);
@@ -119,6 +125,33 @@ export function AdminView() {
   const [annSubmitting, setAnnSubmitting] = useState(false);
   const [annBusyId, setAnnBusyId] = useState<string | null>(null);
 
+  // TakaPulse Payment Gateway Settings state
+  const [tpEnabled, setTpEnabled] = useState(false);
+  const [tpBaseUrl, setTpBaseUrl] = useState('');
+  const [tpBrandKey, setTpBrandKey] = useState('');
+  const [tpHasBrandKey, setTpHasBrandKey] = useState(false);
+  const [tpShowBrandKey, setTpShowBrandKey] = useState(false);
+  const [tpLoading, setTpLoading] = useState(false);
+  const [tpSaving, setTpSaving] = useState(false);
+  const [tpNotice, setTpNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [webhookOrigin, setWebhookOrigin] = useState('');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setWebhookOrigin(window.location.origin);
+      const tabParam = new URLSearchParams(window.location.search).get('tab');
+      if (
+        tabParam === 'orders' ||
+        tabParam === 'deposits' ||
+        tabParam === 'providers' ||
+        tabParam === 'updates' ||
+        tabParam === 'settings'
+      ) {
+        setActiveTab(tabParam);
+      }
+    }
+  }, []);
+
   const checkAdminStatus = useCallback(async () => {
     try {
       const res = await fetch('/api/panel/auth/admin-status', { cache: 'no-store' });
@@ -126,6 +159,28 @@ export function AdminView() {
       setAuthMode(json.mode || 'first_run_claim');
     } catch {
       setAuthMode('first_run_claim');
+    }
+  }, []);
+
+  const loadPaymentSettings = useCallback(async (token: string) => {
+    setTpLoading(true);
+    try {
+      const res = await fetch('/api/admin/payment-settings', {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+      if (!res.ok) return;
+      const json = (await res.json()) as {
+        takapulse_enabled?: string;
+        takapulse_base_url?: string;
+        has_brand_key?: boolean;
+      };
+      setTpEnabled(json.takapulse_enabled === '1');
+      setTpBaseUrl(json.takapulse_base_url || '');
+      setTpHasBrandKey(Boolean(json.has_brand_key));
+      setTpBrandKey('');
+    } finally {
+      setTpLoading(false);
     }
   }, []);
 
@@ -157,9 +212,61 @@ export function AdminView() {
 
   useEffect(() => {
     if (adminToken) {
-      void loadOverview(adminToken);
+      void Promise.all([loadOverview(adminToken), loadPaymentSettings(adminToken)]);
     }
-  }, [adminToken, loadOverview]);
+  }, [adminToken, loadOverview, loadPaymentSettings]);
+
+  const handleSavePaymentSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adminToken) return;
+    setTpSaving(true);
+    setTpNotice(null);
+
+    const normalizedUrl = tpBaseUrl.trim().replace(/\/+$/, '');
+    setTpBaseUrl(normalizedUrl);
+
+    try {
+      const res = await fetch('/api/admin/payment-settings', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          takapulse_enabled: tpEnabled ? '1' : '0',
+          takapulse_base_url: normalizedUrl,
+          takapulse_brand_key: tpBrandKey.trim(),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        const msg = json.error || 'Could not save TakaPulse settings.';
+        setTpNotice({ type: 'error', text: msg });
+        showToast(msg, 'error');
+        return;
+      }
+
+      setTpEnabled(json.takapulse_enabled === '1');
+      setTpBaseUrl(json.takapulse_base_url ?? normalizedUrl);
+      setTpHasBrandKey(Boolean(json.has_brand_key));
+      setTpBrandKey('');
+      setTpShowBrandKey(false);
+
+      const okMsg =
+        json.takapulse_enabled === '1'
+          ? 'TakaPulse Payment Gateway settings saved and enabled.'
+          : 'TakaPulse Payment Gateway settings saved (currently disabled).';
+      setTpNotice({ type: 'success', text: okMsg });
+      showToast('TakaPulse settings saved', 'success');
+      await refreshUserPanel();
+    } catch {
+      const errMsg = 'Network error while saving payment settings.';
+      setTpNotice({ type: 'error', text: errMsg });
+      showToast(errMsg, 'error');
+    } finally {
+      setTpSaving(false);
+    }
+  };
 
   const filteredOrders = useMemo(() => {
     const all = overview?.orders ?? [];
@@ -706,23 +813,28 @@ export function AdminView() {
             { id: 'deposits', label: `Deposits (${metrics?.pendingDeposits ?? 0} pending)` },
             { id: 'providers', label: `API Providers (${overview?.providers.length ?? 0})` },
             { id: 'updates', label: `Service Updates (${overview?.announcements?.length ?? 0})` },
-          ] as Array<{ id: AdminTab; label: string }>
-        ).map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === t.id}
-            onClick={() => setActiveTab(t.id)}
-            className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold active:scale-[0.98] transition-all whitespace-nowrap ${
-              activeTab === t.id
-                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
-                : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+            { id: 'settings', label: 'Settings', icon: Settings },
+          ] as Array<{ id: AdminTab; label: string; icon?: typeof Settings }>
+        ).map((t) => {
+          const TabIcon = t.icon;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === t.id}
+              onClick={() => setActiveTab(t.id)}
+              className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold active:scale-[0.98] transition-all whitespace-nowrap inline-flex items-center gap-1.5 ${
+                activeTab === t.id
+                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
+                  : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+              }`}
+            >
+              {TabIcon ? <TabIcon className="w-3.5 h-3.5" aria-hidden="true" /> : null}
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* TAB 1: ORDERS, REFILL & CANCEL QUEUE */}
@@ -1358,6 +1470,234 @@ export function AdminView() {
                   </div>
                 ))
               )}
+            </section>
+          </ScrollReveal>
+        </div>
+      )}
+
+      {/* TAB 5: SETTINGS -> TAKAPULSE PAYMENT GATEWAY */}
+      {activeTab === 'settings' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <ScrollReveal className="lg:col-span-8">
+            <section className={`${CARD_SURFACE} p-5 sm:p-6 space-y-5`}>
+              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-white/10">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-500/15 ring-1 ring-inset ring-indigo-500/30 text-indigo-300 flex items-center justify-center shrink-0">
+                    <CreditCard className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-base font-bold text-white font-[family-name:var(--font-display)]">
+                        TakaPulse Payment Gateway
+                      </h2>
+                      <MicroBadge tone={tpEnabled ? 'live' : 'neutral'}>
+                        {tpEnabled ? 'Enabled' : 'Disabled'}
+                      </MicroBadge>
+                    </div>
+                    <p className="text-xs text-zinc-400 mt-1">
+                      Configure your dynamic TakaPulse checkout endpoint and Brand Key for automated bKash, Nagad, and Rocket wallet deposits.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {tpLoading ? (
+                <div className="space-y-3">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="h-14 rounded-xl bg-white/[0.04] border border-white/5 animate-pulse" />
+                  ))}
+                </div>
+              ) : (
+                <form onSubmit={handleSavePaymentSettings} className="space-y-5">
+                  {/* Enable TakaPulse Toggle Switch */}
+                  <div className="p-4 rounded-2xl border border-white/10 bg-white/[0.02] flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-white">Enable TakaPulse</div>
+                      <p className="text-xs text-zinc-400 mt-0.5">
+                        Allow customers to create instant bKash, Nagad, and Rocket deposit checkouts from Add Funds.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={tpEnabled}
+                      aria-label="Enable TakaPulse"
+                      onClick={() => {
+                        setTpEnabled((prev) => !prev);
+                        setTpNotice(null);
+                      }}
+                      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                        tpEnabled ? 'bg-indigo-600' : 'bg-white/15'
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-4 w-4 transform rounded-full bg-zinc-100 shadow-xs transition-transform ${
+                          tpEnabled ? 'translate-x-6' : 'translate-x-1'
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  {/* App Base URL */}
+                  <div>
+                    <label htmlFor="tp-base-url" className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                      App Base URL
+                    </label>
+                    <input
+                      id="tp-base-url"
+                      type="url"
+                      value={tpBaseUrl}
+                      onChange={(e) => {
+                        setTpBaseUrl(e.target.value);
+                        setTpNotice(null);
+                      }}
+                      onBlur={() => setTpBaseUrl((prev) => prev.trim().replace(/\/+$/, ''))}
+                      placeholder="https://pay.yourdomain.com"
+                      className={`${INPUT_DARK} min-h-[44px] px-3.5 text-sm font-[family-name:var(--font-mono)]`}
+                    />
+                    <p className="text-[11px] text-zinc-500 mt-1.5">
+                      Root URL of your TakaPulse gateway instance. Trailing slashes are trimmed automatically.
+                    </p>
+                  </div>
+
+                  {/* Brand Key (Password / Secret with show/hide & masked placeholder) */}
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <label htmlFor="tp-brand-key" className="block text-xs font-semibold text-zinc-300">
+                        Brand Key
+                      </label>
+                      {tpHasBrandKey ? (
+                        <MicroBadge tone="verified">
+                          <ShieldCheck className="w-3 h-3" aria-hidden="true" />
+                          <span>Key Saved</span>
+                        </MicroBadge>
+                      ) : (
+                        <MicroBadge tone="warning">Not Set</MicroBadge>
+                      )}
+                    </div>
+                    <div className="relative">
+                      <input
+                        id="tp-brand-key"
+                        type={tpShowBrandKey ? 'text' : 'password'}
+                        value={tpBrandKey}
+                        onChange={(e) => {
+                          setTpBrandKey(e.target.value);
+                          setTpNotice(null);
+                        }}
+                        autoComplete="new-password"
+                        placeholder={
+                          tpHasBrandKey
+                            ? '•••••••••••••••••••••••• (Saved — leave blank to keep)'
+                            : 'Enter your TakaPulse Brand Key'
+                        }
+                        className={`${INPUT_DARK} min-h-[44px] pl-3.5 pr-11 text-sm font-[family-name:var(--font-mono)]`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setTpShowBrandKey((prev) => !prev)}
+                        aria-label={tpShowBrandKey ? 'Hide Brand Key' : 'Show Brand Key'}
+                        title={tpShowBrandKey ? 'Hide Brand Key' : 'Show Brand Key'}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"
+                      >
+                        {tpShowBrandKey ? (
+                          <EyeOff className="w-4 h-4" aria-hidden="true" />
+                        ) : (
+                          <Eye className="w-4 h-4" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-zinc-500 mt-1.5">
+                      For security, stored Brand Keys stay on the server. Leave blank to keep the existing key, or enter a new key to rotate it.
+                    </p>
+                  </div>
+
+                  {/* Auto-Detected Read-Only Webhook URL */}
+                  <div>
+                    <label htmlFor="tp-webhook-url" className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                      Webhook URL
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        id="tp-webhook-url"
+                        type="text"
+                        readOnly
+                        value={
+                          webhookOrigin
+                            ? `${webhookOrigin}/api/webhooks/takapulse`
+                            : '/api/webhooks/takapulse'
+                        }
+                        className={`${INPUT_DARK} min-h-[44px] px-3.5 text-xs text-indigo-200 font-[family-name:var(--font-mono)] cursor-default select-all`}
+                      />
+                      <CopyButton
+                        value={
+                          webhookOrigin
+                            ? `${webhookOrigin}/api/webhooks/takapulse`
+                            : '/api/webhooks/takapulse'
+                        }
+                        label="Webhook URL copied"
+                        buttonText="Copy"
+                        className="min-h-[44px] px-3.5"
+                      />
+                    </div>
+                    <p className="text-[11px] text-zinc-500 mt-1.5">
+                      Paste this endpoint into your TakaPulse Brand webhook configuration for automatic wallet crediting.
+                    </p>
+                  </div>
+
+                  {tpNotice && (
+                    <div
+                      role="status"
+                      className={`p-3.5 rounded-xl text-xs font-medium border ${
+                        tpNotice.type === 'success'
+                          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+                          : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+                      }`}
+                    >
+                      {tpNotice.text}
+                    </div>
+                  )}
+
+                  <div className="pt-1 flex flex-wrap items-center justify-end gap-3">
+                    <button
+                      type="submit"
+                      disabled={tpSaving}
+                      className="min-h-[44px] px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/25 transition-all"
+                    >
+                      <Save className="w-4 h-4" aria-hidden="true" />
+                      <span>{tpSaving ? 'Saving Settings...' : 'Save Settings'}</span>
+                    </button>
+                  </div>
+                </form>
+              )}
+            </section>
+          </ScrollReveal>
+
+          <ScrollReveal delayMs={60} className="lg:col-span-4">
+            <section className={`${CARD_SURFACE} p-5 sm:p-6 space-y-4`}>
+              <div className="flex items-center gap-2 pb-3 border-b border-white/10">
+                <ShieldCheck className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+                <h3 className="text-sm font-bold text-white">Integration Notes</h3>
+              </div>
+              <ul className="space-y-3 text-xs text-zinc-400 leading-relaxed">
+                <li className="flex items-start gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 mt-1.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    Checkout sessions and webhook verification dynamically load your saved App Base URL and Brand Key immediately after saving.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 mt-1.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    Incoming webhook requests validate the <span className="font-[family-name:var(--font-mono)] text-zinc-200">X-API-Key</span> header before crediting customer balances.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 mt-1.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    No hardcoded gateway URLs or secrets are stored in client bundles.
+                  </span>
+                </li>
+              </ul>
             </section>
           </ScrollReveal>
         </div>

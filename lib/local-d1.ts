@@ -28,6 +28,12 @@ interface StoredUserRow {
   updated_at: string;
 }
 
+interface StoredSettingRow {
+  key: string;
+  value: string;
+  updated_at: string;
+}
+
 interface LocalStore {
   users: StoredUserRow[];
   categories: CategoryRow[];
@@ -38,6 +44,7 @@ interface LocalStore {
   transactions: TransactionRow[];
   tickets: TicketRow[];
   announcements: AnnouncementRow[];
+  settings: StoredSettingRow[];
   nextServiceId: number;
   nextOrderId: number;
 }
@@ -582,6 +589,7 @@ function createInitialStore(): LocalStore {
     transactions,
     tickets: [],
     announcements,
+    settings: [],
     nextServiceId: 600,
     nextOrderId: 10483,
   };
@@ -1157,6 +1165,34 @@ export function getLocalD1Database(): D1DatabaseLike {
         return { results: [], success: true, meta: { changes: 1, last_row_id: 0 } };
       }
       return { results: [], success: true, meta: { changes: 0, last_row_id: 0 } };
+    }
+
+    // --- SETTINGS ---
+    if (lower.startsWith('select key, value from settings where key in')) {
+      const keys = new Set(params.map((p) => String(p)));
+      const rows = (store.settings || [])
+        .filter((s) => keys.has(s.key))
+        .map((s) => ({ key: s.key, value: s.value }));
+      return { results: rows, success: true, meta: { changes: 0, last_row_id: 0 } };
+    }
+    if (lower.startsWith('select value from settings where key = ?')) {
+      const row = (store.settings || []).find((s) => s.key === String(params[0]));
+      return { results: row ? [{ value: row.value }] : [], success: true, meta: { changes: 0, last_row_id: 0 } };
+    }
+    if (lower.startsWith('insert into settings (key, value, updated_at) values (?, ?, ?) on conflict(key) do update')) {
+      const [key, value, updated_at] = params;
+      if (!store.settings) store.settings = [];
+      const keyStr = String(key);
+      const valStr = String(value ?? '');
+      const updatedStr = String(updated_at ?? nowIso());
+      const existing = store.settings.find((s) => s.key === keyStr);
+      if (existing) {
+        existing.value = valStr;
+        existing.updated_at = updatedStr;
+      } else {
+        store.settings.push({ key: keyStr, value: valStr, updated_at: updatedStr });
+      }
+      return { results: [], success: true, meta: { changes: 1, last_row_id: 0 } };
     }
 
     // Fallback (should not happen for defined queries)

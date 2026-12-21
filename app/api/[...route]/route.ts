@@ -9,7 +9,7 @@ function buildRuntimeBindings(): WorkerBindings {
     DB: getLocalD1Database(),
     ADMIN_PASSCODE: process.env.ADMIN_PASSCODE,
     APP_SECRET: process.env.APP_SECRET,
-    PAYMENT_GATEWAY_URL: process.env.PAYMENT_GATEWAY_URL || 'https://pay.takapulse.com',
+    PAYMENT_GATEWAY_URL: process.env.PAYMENT_GATEWAY_URL || '',
     PAYMENT_GATEWAY_API_KEY: process.env.PAYMENT_GATEWAY_API_KEY || '',
     USD_TO_BDT_RATE: process.env.USD_TO_BDT_RATE || '120',
   };

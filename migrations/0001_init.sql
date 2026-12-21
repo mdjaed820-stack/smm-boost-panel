@@ -184,6 +184,13 @@ CREATE TABLE IF NOT EXISTS announcements (
 
 CREATE INDEX IF NOT EXISTS idx_announcements_active ON announcements(is_active, created_at DESC);
 
+-- 10. Dynamic Application Settings (e.g., TakaPulse Gateway config)
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
 -- Seed Initial Categories (Idempotent)
 INSERT OR IGNORE INTO categories (id, slug, name, platform, sort_order, is_active) VALUES
   ('cat_ig_followers', 'instagram-followers', 'Instagram Followers — High Retention', 'Instagram', 1, 1),

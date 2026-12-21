@@ -31,47 +31,103 @@ export interface TakaPulseStatusResult {
   error?: string;
 }
 
-const GATEWAY_TIMEOUT_MS = 8000;
-
-export function getTakaPulseConfig(env: WorkerBindings): {
+export interface TakaPulseResolvedConfig {
+  enabled: boolean;
+  disabledByAdmin: boolean;
   url: string;
   apiKey: string;
+  hasBrandKey: boolean;
   configured: boolean;
-} {
-  const url = (env.PAYMENT_GATEWAY_URL || '').trim().replace(/\/+$/, '');
-  const apiKey = (env.PAYMENT_GATEWAY_API_KEY || '').trim();
-  const configured = Boolean(url && apiKey && isSafeExternalUrl(url));
-  return { url, apiKey, configured };
 }
 
-function normalizeGatewayStatus(raw: unknown): 'Pending' | 'Approved' | 'Rejected' | 'Expired' {
-  const s = String(raw || '').trim().toLowerCase();
-  if (s === 'paid' || s === 'completed' || s === 'success' || s === 'succeeded' || s === 'verified' || s === 'approved') {
-    return 'Approved';
+export const TAKAPULSE_SETTING_KEYS = {
+  enabled: 'takapulse_enabled',
+  baseUrl: 'takapulse_base_url',
+  brandKey: 'takapulse_brand_key',
+} as const;
+
+const GATEWAY_TIMEOUT_MS = 8000;
+
+export function normalizeBaseUrl(raw: string): string {
+  return raw.trim().replace(/\/+$/, '');
+}
+
+/**
+ * Dynamically resolves TakaPulse configuration from the D1 `settings` table
+ * with environment variable fallback ONLY when the D1 setting is empty.
+ */
+export async function resolveTakaPulseConfig(env: WorkerBindings): Promise<TakaPulseResolvedConfig> {
+  let dbEnabled: string | undefined;
+  let dbUrl = '';
+  let dbKey = '';
+
+  try {
+    const res = await env.DB.prepare(
+      'SELECT key, value FROM settings WHERE key IN (?, ?, ?)'
+    )
+      .bind(
+        TAKAPULSE_SETTING_KEYS.enabled,
+        TAKAPULSE_SETTING_KEYS.baseUrl,
+        TAKAPULSE_SETTING_KEYS.brandKey
+      )
+      .all<{ key: string; value: string }>();
+
+    for (const row of res.results ?? []) {
+      if (row.key === TAKAPULSE_SETTING_KEYS.enabled) {
+        dbEnabled = String(row.value ?? '').trim();
+      } else if (row.key === TAKAPULSE_SETTING_KEYS.baseUrl) {
+        dbUrl = String(row.value ?? '');
+      } else if (row.key === TAKAPULSE_SETTING_KEYS.brandKey) {
+        dbKey = String(row.value ?? '');
+      }
+    }
+  } catch {
+    // Gracefully fall back to env bindings if settings rows are unavailable
   }
-  if (s === 'expired' || s === 'timeout') {
-    return 'Expired';
-  }
-  if (s === 'failed' || s === 'canceled' || s === 'cancelled' || s === 'rejected') {
-    return 'Rejected';
-  }
-  return 'Pending';
+
+  const envUrl = normalizeBaseUrl(env.PAYMENT_GATEWAY_URL || '');
+  const envKey = (env.PAYMENT_GATEWAY_API_KEY || '').trim();
+
+  const url = normalizeBaseUrl(dbUrl) || envUrl;
+  const apiKey = dbKey.trim() || envKey;
+  const hasBrandKey = Boolean(apiKey);
+
+  const hasExplicitToggle = dbEnabled === '0' || dbEnabled === '1';
+  const enabled = hasExplicitToggle ? dbEnabled === '1' : Boolean(url && apiKey);
+  const disabledByAdmin = hasExplicitToggle && dbEnabled === '0';
+  const configured = enabled && Boolean(url && apiKey && isSafeExternalUrl(url));
+
+  return {
+    enabled,
+    disabledByAdmin,
+    url,
+    apiKey,
+    hasBrandKey,
+    configured,
+  };
 }
 
 /**
  * Creates a hosted checkout session on the central TakaPulse Payment Gateway:
- * POST ${PAYMENT_GATEWAY_URL}/api/v1/payment/create with X-API-Key header.
+ * POST ${takapulse_base_url}/api/v1/payment/create with X-API-Key header.
  */
 export async function createTakaPulsePayment(
   env: WorkerBindings,
   input: TakaPulseCreateInput
 ): Promise<TakaPulseCreateResult> {
-  const cfg = getTakaPulseConfig(env);
+  const cfg = await resolveTakaPulseConfig(env);
+  if (!cfg.enabled && cfg.disabledByAdmin) {
+    return {
+      configured: false,
+      ok: false,
+      error: 'TakaPulse payment gateway is currently disabled in Admin Settings.',
+    };
+  }
   if (!cfg.configured) {
     return {
       configured: false,
       ok: false,
-      error: 'PAYMENT_GATEWAY_URL and PAYMENT_GATEWAY_API_KEY are not configured in server environment secrets yet.',
+      error: 'TakaPulse App Base URL and Brand Key are not configured yet. Configure them in Admin Settings.',
     };
   }
 
@@ -150,20 +206,36 @@ export async function createTakaPulsePayment(
   }
 }
 
+function normalizeGatewayStatus(raw: unknown): 'Pending' | 'Approved' | 'Rejected' | 'Expired' {
+  const s = String(raw || '').trim().toLowerCase();
+  if (s === 'paid' || s === 'completed' || s === 'success' || s === 'succeeded' || s === 'verified' || s === 'approved') {
+    return 'Approved';
+  }
+  if (s === 'expired' || s === 'timeout') {
+    return 'Expired';
+  }
+  if (s === 'failed' || s === 'canceled' || s === 'cancelled' || s === 'rejected') {
+    return 'Rejected';
+  }
+  return 'Pending';
+}
+
 /**
  * Checks live payment status on the central TakaPulse Payment Gateway:
- * GET ${PAYMENT_GATEWAY_URL}/api/v1/payment/status/${invoiceId} with X-API-Key header.
+ * GET ${takapulse_base_url}/api/v1/payment/status/${invoiceId} with X-API-Key header.
  */
 export async function checkTakaPulsePaymentStatus(
   env: WorkerBindings,
   invoiceId: string
 ): Promise<TakaPulseStatusResult> {
-  const cfg = getTakaPulseConfig(env);
+  const cfg = await resolveTakaPulseConfig(env);
   if (!cfg.configured) {
     return {
       configured: false,
       ok: false,
-      error: 'TakaPulse gateway credentials are not configured.',
+      error: cfg.disabledByAdmin
+        ? 'TakaPulse gateway is currently disabled in Admin Settings.'
+        : 'TakaPulse gateway credentials are not configured.',
     };
   }
 
